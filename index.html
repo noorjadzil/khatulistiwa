@@ -1,382 +1,283 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nozil Note</title>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#07111f">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#07111f;--card:#0f172a;--line:#334155;--gold:#facc15;--text:#fff;--muted:#94a3b8;--blue:#38bdf8;--red:#ef4444;--green:#22c55e}
-body{font-family:Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top left,#1e3a8a55,transparent 35%),linear-gradient(135deg,#020617,#07111f,#0f172a);color:var(--text);min-height:100vh;padding:16px 16px 98px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}.logo{font-size:26px;font-weight:950;letter-spacing:-.5px}.logo span{color:var(--gold)}
-.btn{border:0;border-radius:16px;padding:12px 16px;background:linear-gradient(135deg,#facc15,#f97316);color:#111827;font-weight:950;text-decoration:none;box-shadow:0 12px 30px #0008;cursor:pointer}.btn2{background:#0f172ae6;color:white;border:1px solid #ffffff22;box-shadow:none}
-.tools{display:grid;grid-template-columns:1fr auto;gap:9px;margin-bottom:12px}.search{width:100%;padding:15px;border-radius:20px;border:1px solid var(--line);background:#020617cc;color:white;outline:none}.select{padding:0 12px;border-radius:20px;border:1px solid var(--line);background:#020617cc;color:white;font-weight:800;max-width:150px}
-.folderBar{display:flex;gap:8px;overflow:auto;margin-bottom:12px;padding-bottom:2px}.folderChip{white-space:nowrap;border:1px solid #ffffff22;background:#0f172acc;color:white;border-radius:999px;padding:9px 13px;font-weight:850;cursor:pointer}.folderChip.active{background:linear-gradient(135deg,#38bdf8,#1d4ed8);border-color:#7dd3fc}.folderChip.add{background:#111827;border-style:dashed;color:#facc15}
-.filters{display:flex;gap:8px;overflow:auto;margin-bottom:14px;padding-bottom:2px}.filters button{white-space:nowrap;border:1px solid var(--line);background:#0f172acc;color:white;border-radius:999px;padding:9px 13px;font-weight:800;cursor:pointer}.filters button.active{background:#facc15;color:#111827;border-color:#facc15}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stat{background:#0f172acc;border:1px solid #ffffff18;border-radius:18px;padding:12px;text-align:center}.stat b{display:block;font-size:18px}.stat span{font-size:11px;color:#cbd5e1}
-.grid{display:grid;gap:14px}.card{padding:16px;border-radius:26px;box-shadow:0 16px 42px #0009;border:1px solid #ffffff22;overflow:hidden;animation:pop .25s ease;position:relative}@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
-.card h3{font-size:19px;margin-bottom:8px;padding-right:35px}.card p{color:#e2e8f0;white-space:pre-wrap;line-height:1.45}.meta{margin-top:12px;font-size:12px;color:#cbd5e1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.actions{display:grid;grid-template-columns:1fr 1fr 1fr 42px;gap:8px;margin-top:12px}.actions a,.actions button{border:0;border-radius:14px;padding:10px;text-align:center;text-decoration:none;font-weight:900;cursor:pointer}.view{background:#facc15;color:#111827}.edit{background:#38bdf8;color:#082f49}.del{background:#ef4444;color:white}.more{background:#334155;color:white}.empty{text-align:center;margin-top:72px;color:#94a3b8;line-height:1.7}
-.badge{display:inline-flex;align-items:center;gap:5px;background:#0007;border:1px solid #ffffff24;border-radius:99px;padding:5px 8px;margin-top:9px;font-size:11px;color:#e5e7eb}.pinBtn{position:absolute;right:14px;top:14px;background:#0006;border:1px solid #ffffff24;color:white;border-radius:13px;width:34px;height:34px;font-weight:900;cursor:pointer}
-.nav{position:fixed;left:16px;right:16px;bottom:16px;display:flex;gap:10px;z-index:20}.nav a{flex:1;text-align:center;background:#0f172ae6;color:white;border:1px solid #ffffff22;border-radius:20px;padding:13px;text-decoration:none;font-weight:900;backdrop-filter:blur(12px)}
-.toast{position:fixed;left:18px;right:18px;bottom:88px;background:linear-gradient(135deg,#0f172a,#111827);border:1px solid #ffffff22;border-radius:18px;padding:14px 16px;box-shadow:0 18px 50px #000;display:none;z-index:120;font-weight:850}.toast.success{border-color:#22c55e99}.toast.warn{border-color:#facc1599}.toast.danger{border-color:#ef444499}
-.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:100;padding:20px;backdrop-filter:blur(8px)}.modalCard{width:100%;max-width:430px;background:linear-gradient(135deg,#0f172a,#111827);border:1px solid #ffffff24;border-radius:28px;padding:22px;box-shadow:0 30px 80px #000;animation:zoom .18s ease}@keyframes zoom{from{transform:scale(.94);opacity:.5}to{transform:scale(1);opacity:1}}.modalCard h2{margin-bottom:10px}.modalCard p{color:#cbd5e1;line-height:1.5}.modalBtns{display:flex;gap:10px;margin-top:18px}.modalBtns button{flex:1;border:0;border-radius:15px;padding:13px;font-weight:950;cursor:pointer}.cancel{background:#334155;color:white}.confirm{background:#ef4444;color:white}.primary{background:#38bdf8;color:#082f49}.input{width:100%;margin-top:12px;padding:14px;border-radius:16px;border:1px solid #ffffff24;background:#020617;color:white;outline:none}
-.sheet{position:fixed;left:0;right:0;bottom:-420px;background:linear-gradient(135deg,#0f172a,#111827);border-top:1px solid #ffffff24;border-radius:28px 28px 0 0;padding:18px;z-index:95;box-shadow:0 -20px 60px #000;transition:.25s}.sheet.show{bottom:0}.sheet h3{margin-bottom:12px}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.sheet button{border:0;border-radius:15px;padding:13px;font-weight:900;cursor:pointer}.darkBtn{background:#334155;color:white}.goldBtn{background:#facc15;color:#111827}.redBtn{background:#ef4444;color:white}.blueBtn{background:#38bdf8;color:#082f49}
-.alarmBox{position:fixed;inset:0;background:#000e;display:none;z-index:99;padding:20px;align-items:center;justify-content:center;backdrop-filter:blur(10px)}.alarmCard{width:100%;max-width:470px;min-height:440px;border-radius:34px;padding:30px;text-align:center;display:flex;flex-direction:column;justify-content:center;box-shadow:0 35px 90px #000;border:1px solid #ffffff33}.alarmCard h1{font-size:36px;margin-bottom:16px}.alarmCard p{font-size:23px;line-height:1.5;white-space:pre-wrap}.alarmBtns{display:flex;gap:10px;margin-top:28px}.alarmBtns button{flex:1;border:0;border-radius:17px;padding:15px;font-weight:950;cursor:pointer}.done{background:#22c55e;color:#052e16}.snooze{background:#facc15;color:#111827}
-
-.reader{position:fixed;inset:0;background:#020617f2;display:none;z-index:130;padding:18px;backdrop-filter:blur(10px)}
-.readerCard{max-width:820px;margin:auto;height:calc(100vh - 36px);background:linear-gradient(135deg,#0f172a,#111827);border:1px solid #ffffff24;border-radius:30px;box-shadow:0 30px 90px #000;display:flex;flex-direction:column;overflow:hidden}
-.readerTop{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:18px;border-bottom:1px solid #ffffff18}.readerTop h1{font-size:22px;line-height:1.25}.readerTop button{border:0;border-radius:14px;padding:11px 14px;font-weight:950;cursor:pointer}.readerBody{padding:22px;overflow:auto;font-size:20px;line-height:1.85;color:#f8fafc}.readerBody p{margin:0 0 18px}.readerBody h2{font-size:23px;margin:20px 0 10px;color:#facc15}.readerBody ul,.readerBody ol{padding-left:26px;margin:0 0 18px}.readerBody li{margin:8px 0}.readerMeta{padding:12px 22px;border-top:1px solid #ffffff18;color:#cbd5e1;font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.readerBtns{display:flex;gap:8px}.readerBtns .blue{background:#38bdf8;color:#082f49}.readerBtns .dark{background:#334155;color:white}
-@media(max-width:520px){.actions{grid-template-columns:1fr 1fr}.more{grid-column:auto}.reader{padding:0}.readerCard{height:100vh;border-radius:0}.readerBody{font-size:19px;padding:20px}.readerTop h1{font-size:20px}}
-
-@media(min-width:720px){body{max-width:760px;margin:auto}.grid{grid-template-columns:1fr 1fr}.nav{max-width:730px;margin:auto}.stats{grid-template-columns:repeat(4,1fr)}}
-
-/* ULTIMATE VIEW MODES */
-.vm-ultra .card{padding:5px 8px!important;border-radius:8px!important;box-shadow:none!important}
-.vm-ultra .card p,.vm-ultra .actions,.vm-ultra .badge,.vm-ultra .meta span:first-child{display:none!important}
-.vm-ultra .card h3{font-size:13px!important;margin:0!important}
-
-.vm-dense .card{padding:6px 8px!important;border-radius:8px!important;box-shadow:none!important}
-.vm-dense .actions,.vm-dense .badge{display:none!important}
-.vm-dense .card p{-webkit-line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;font-size:11px!important}
-
-.vm-compact .card{padding:8px 10px!important;border-radius:10px!important;box-shadow:none!important}
-.vm-compact .actions{display:none!important}
-
-.vm-mini2 #list{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px}
-.vm-mini3 #list{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:6px}
-.vm-mini4 #list{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:5px}
-.vm-mini5 #list{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:4px}
-
-.vm-mini2 .card,.vm-mini3 .card,.vm-mini4 .card,.vm-mini5 .card{
-height:80px!important;padding:6px!important;overflow:hidden!important;box-shadow:none!important
-}
-.vm-mini2 .card p,.vm-mini3 .card p,.vm-mini4 .card p,.vm-mini5 .card p,
-.vm-mini2 .actions,.vm-mini3 .actions,.vm-mini4 .actions,.vm-mini5 .actions,
-.vm-mini2 .meta,.vm-mini3 .meta,.vm-mini4 .meta,.vm-mini5 .meta{
-display:none!important
-}
-.vm-mini2 .card h3,.vm-mini3 .card h3,.vm-mini4 .card h3,.vm-mini5 .card h3{font-size:12px!important}
-
-
-</style>
-
-<style id="builder-ready-css">
-:root{
- --builder-card-radius:16px;
- --builder-shadow:0 10px 30px rgba(0,0,0,.25);
- --builder-font-size:16px;
-}
-[data-builder]{transition:.2s}
-</style>
-
-<style id="builder-v3">
-[data-builder]{position:relative}
-.builder-hover{outline:2px solid #38bdf8!important}
-.builder-selected{outline:3px solid #facc15!important}
-</style>
-<script>
-window.NozilTheme={
- vars:['--header-bg','--card-bg','--card-radius','--card-shadow','--text-primary','--nav-bg']
-};
-window.NozilBuilder={
- select(id){return document.querySelector('[data-component-id="'+id+'"]')},
- getProps(id){const el=this.select(id);return el?{text:el.innerText}:null;}
-};
-</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <title>Catatan Jajan Santri</title>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <style>
+    :root{--bg:#f3f5f8;--panel:#fff;--ink:#172033;--muted:#778196;--line:#e7ebf1;--primary:#1769e0;--primary-dark:#1055bd;--green:#138a55;--red:#c53b46;--shadow:0 10px 35px rgba(24,39,75,.07)}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+    body{min-height:100vh}.app{min-height:100vh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:20px 22px 28px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:#172033;color:white;display:grid;place-items:center;font-weight:800;font-size:19px}.brand h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.4px}.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}.header-right{display:flex;align-items:center;gap:10px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#d59b24}.dot.online{background:#16a36a}.manage{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700}
+    main{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.entry-panel{padding:24px}.section-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px}.section-top h2{font-size:18px;margin:0 0 5px;letter-spacing:-.3px}.section-top p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}.date{font-size:12px;color:var(--muted);white-space:nowrap;padding-top:4px}
+    .entry-label{font-size:12px;font-weight:800;color:#667187;text-transform:uppercase;letter-spacing:.08em;margin-bottom:9px}.entry-box{display:flex;align-items:flex-start;gap:12px;padding:15px 15px 14px;border:2px solid #dce5f2;border-radius:15px;background:#fbfdff;transition:.15s}.entry-box:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px rgba(23,105,224,.08)}.number{font-size:19px;font-weight:800;color:var(--primary);min-width:26px;padding-top:7px}.fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px}.field-wrap{position:relative;min-width:0}.field-title{font-size:10px;color:#8a94a7;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}.entry-input{border:0;outline:0;background:transparent;width:100%;font:600 17px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);padding:2px 0}.entry-input::placeholder{color:#a5adbb;font-weight:500}.product-line{display:flex;align-items:center;gap:10px}.product-line .entry-input{min-width:0}.qty{width:66px;flex:none;border:1px solid var(--line);border-radius:9px;padding:7px 8px;font:700 14px system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;outline:none;background:white}.qty:focus{border-color:var(--primary)}.suggestions{position:absolute;z-index:20;left:-8px;right:-8px;top:calc(100% + 8px);background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 15px 35px rgba(18,32,58,.15);max-height:260px;overflow:auto;padding:5px;display:none}.suggestions.show{display:block}.suggestion{width:100%;border:0;background:white;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 10px;text-align:left;border-radius:8px;cursor:pointer;color:var(--ink)}.suggestion:hover,.suggestion.active{background:#eef5ff}.suggestion-name{font-size:14px;font-weight:650}.suggestion-meta{font-size:12px;color:var(--muted);white-space:nowrap}.empty-suggestion{padding:12px;font-size:13px;color:var(--muted)}.selected-chip{font-size:12px;color:var(--green);font-weight:700;margin-top:2px;display:none}.selected-chip.show{display:block}.total-row{border-top:1px solid var(--line);margin-top:15px;padding-top:15px;display:flex;align-items:center;justify-content:space-between;gap:12px}.total-label{font-size:12px;color:var(--muted);font-weight:650}.total-value{font-size:23px;font-weight:850;letter-spacing:-.7px;font-variant-numeric:tabular-nums}.actions{display:flex;gap:9px;margin-top:17px}.save-btn{border:0;border-radius:11px;background:var(--primary);color:white;font-size:14px;font-weight:800;padding:13px 18px;cursor:pointer;flex:1;box-shadow:0 5px 12px rgba(23,105,224,.18)}.save-btn:hover{background:var(--primary-dark)}.save-btn:disabled{opacity:.45;cursor:not-allowed}.reset-btn{border:1px solid var(--line);background:white;color:#5d687c;border-radius:11px;padding:0 15px;font-weight:700;cursor:pointer}.hint{font-size:11px;color:#9099a9;margin-top:13px;line-height:1.6}.key{display:inline-block;border:1px solid #dce1e9;border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#5e6878;background:#fff;font-size:10px;font-weight:800}
+    .side{display:flex;flex-direction:column;gap:16px}.stats{padding:19px 20px}.stats h3,.history h3{font-size:14px;margin:0 0 14px}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f6f8fb;border-radius:12px;padding:13px}.stat span{font-size:11px;color:var(--muted);display:block;margin-bottom:6px}.stat strong{font-size:20px;font-weight:850;font-variant-numeric:tabular-nums}.history{padding:19px 20px;min-height:200px}.history-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.history-head h3{margin:0}.count{font-size:11px;color:var(--muted)}.history-list{display:flex;flex-direction:column;gap:0}.history-item{padding:11px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.history-main{min-width:0}.history-name{font-size:13px;font-weight:750;overflow-wrap:anywhere}.history-detail{font-size:11px;color:var(--muted);margin-top:3px}.history-price{font-size:13px;font-weight:800;white-space:nowrap}.history-empty{font-size:12px;color:var(--muted);padding:22px 0;text-align:center;line-height:1.6}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#172033;color:white;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:650;box-shadow:0 10px 25px rgba(0,0,0,.2);transition:.2s;z-index:50;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.warning{background:#fff8e7;border:1px solid #f2dfad;color:#80621c;border-radius:10px;padding:11px 12px;font-size:12px;line-height:1.5;margin-top:13px;display:none}.warning.show{display:block}
+    @media(max-width:760px){.app{padding:14px 12px 22px}header{margin-bottom:15px}.brand h1{font-size:16px}.brand p{font-size:11px}.logo{width:38px;height:38px}.manage{padding:9px 10px;font-size:12px}main{grid-template-columns:1fr;gap:13px}.entry-panel{padding:18px 15px}.section-top{margin-bottom:17px}.date{display:none}.side{display:grid;grid-template-columns:1fr}.stats{padding:15px}.history{padding:16px}.entry-input{font-size:16px}.total-value{font-size:21px}}
+  </style>
 </head>
 <body>
-<div class="top" data-builder="header" data-name="Header" data-category="layout" data-editable="all" data-component-id="header-001"><div class="logo">Nozil <span>Note</span></div><a class="btn" href="catatan.html">+ Catatan</a></div>
-<div class="tools"><input class="search" id="search" placeholder="Cari judul, isi, tag, folder..."><select class="select" id="viewMode" onchange="setViewMode()">
-<option value="ultra">⚡ Ultra Compact</option>
-<option value="dense">📑 Dense List</option>
-<option value="compact">📋 Compact</option>
-<option value="list">📄 List</option>
-<option value="detail">📝 Detail</option>
-<option value="mini2">📚 Mini 2</option>
-<option value="mini3">📚 Mini 3</option>
-<option value="mini4">📚 Mini 4</option>
-<option value="mini5">📚 Mini 5</option>
-<option value="note2">📔 Notebook 2</option>
-<option value="note3">📔 Notebook 3</option>
-<option value="note4">📔 Notebook 4</option>
-<option value="masonry">🧱 Masonry</option>
-<option value="sticky">🟨 Sticky</option>
-<option value="timeline">📅 Timeline</option>
-<option value="folder">📁 Folder</option>
-</select><select class="select" id="sortBy" onchange="render()"><option value="updated">Terbaru</option><option value="title">Judul</option><option value="alarm">Alarm</option></select></div>
-<div class="folderBar" data-builder="folder-bar" data-component-id="folderbar-001" id="folderBar"></div>
-<div class="filters" data-builder="filter-bar" data-component-id="filterbar-001" id="filters"><button onclick="setFilter('all')">Semua</button><button onclick="setFilter('pin')">📌 Pin</button><button onclick="setFilter('alarm')">⏰ Alarm</button><button onclick="setFilter('favorite')">⭐ Favorit</button><button onclick="setFilter('archive')">Arsip</button></div>
-<div class="stats" id="stats"></div>
-<div id="list" class="grid"></div>
-<div class="nav"><a href="index.html">Catatan</a><a href="setting.html">Setting</a></div>
-<div class="toast" id="toast"></div>
-<div class="modal" id="mainModal"><div class="modalCard"><h2 id="modalTitle"></h2><p id="modalText"></p><div id="modalExtra"></div><div class="modalBtns" id="modalBtns"></div></div></div>
-<div class="sheet" id="actionSheet"><h3>Kelola Catatan</h3><div class="sheetGrid"><button class="goldBtn" onclick="toggleFavorite()">⭐ Favorit</button><button class="blueBtn" onclick="toggleArchive()">🗂️ Arsip</button><button class="darkBtn" onclick="openMoveFolder()">📁 Pindah Folder</button><button class="darkBtn" onclick="copyNoteText()">📋 Salin</button><button class="redBtn" onclick="askDeleteFromSheet()">🗑️ Hapus</button><button class="darkBtn" onclick="closeSheet()">Tutup</button></div></div>
-<div class="alarmBox" id="alarmBox"><div class="alarmCard" id="alarmCard"><h1 id="alarmTitle">Alarm Catatan</h1><p id="alarmBody"></p><div class="alarmBtns"><button class="snooze" onclick="snoozeAlarm()">Tunda</button><button class="done" onclick="finishAlarm()">Selesai</button></div></div></div>
+  <div class="app">
+    <header>
+      <div class="brand"><div class="logo">J</div><div><h1>Catatan Jajan Santri</h1><p>Input cepat · Hitung otomatis</p></div></div>
+      <div class="header-right"><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Menghubungkan...</span></div><a class="manage" href="produk.html">Data Santri & Produk ↗</a></div>
+    </header>
 
-<div class="reader" id="reader"><div class="readerCard"><div class="readerTop"><h1 id="readerTitle">Catatan</h1><div class="readerBtns"><button class="blue" id="readerEditBtn">Edit</button><button class="dark" onclick="closeReader()">Tutup</button></div></div><div class="readerBody" id="readerBody"></div><div class="readerMeta" id="readerMeta"></div></div></div>
+    <main>
+      <section class="panel entry-panel">
+        <div class="section-top"><div><h2>Input transaksi</h2><p>Ketik nama santri, pilih, lalu pilih jajanan yang dibeli.</p></div><div class="date" id="todayLabel"></div></div>
+        <div class="entry-label">Transaksi baru</div>
+        <div class="entry-box">
+          <div class="number" id="entryNumber">1.</div>
+          <div class="fields">
+            <div class="field-wrap" id="studentWrap">
+              <div class="field-title">Nama santri</div>
+              <input id="studentInput" class="entry-input" type="text" autocomplete="off" placeholder="Ketik nama santri..." aria-label="Nama santri" />
+              <div class="suggestions" id="studentSuggestions"></div>
+              <div class="selected-chip" id="studentSelected"></div>
+            </div>
+            <div class="field-wrap" id="productWrap" style="display:none">
+              <div class="field-title">Jajanan</div>
+              <div class="product-line"><input id="productInput" class="entry-input" type="text" autocomplete="off" placeholder="Ketik nama jajan..." aria-label="Nama produk" /><input id="qtyInput" class="qty" type="number" min="1" step="1" value="1" aria-label="Jumlah" title="Jumlah" /></div>
+              <div class="suggestions" id="productSuggestions"></div>
+              <div class="selected-chip" id="productSelected"></div>
+            </div>
+          </div>
+        </div>
+        <div class="total-row"><div class="total-label">TOTAL TRANSAKSI</div><div class="total-value" id="totalValue">Rp0</div></div>
+        <div class="actions"><button class="save-btn" id="saveBtn" disabled>Simpan transaksi <span aria-hidden="true">↵</span></button><button class="reset-btn" id="resetBtn" type="button">Reset</button></div>
+        <div class="hint"><span class="key">↑</span> <span class="key">↓</span> pilih saran &nbsp; <span class="key">Enter</span> pilih / simpan &nbsp; <span class="key">Spasi</span> lanjut ke jajanan setelah nama dipilih.</div>
+        <div class="warning" id="dataWarning"></div>
+      </section>
 
-<script src="./notifications.js"></script>
+      <aside class="side">
+        <section class="panel stats"><h3>Ringkasan hari ini</h3><div class="stat-grid"><div class="stat"><span>Transaksi tersimpan</span><strong id="todayCount">0</strong></div><div class="stat"><span>Total jajan</span><strong id="todayTotal">Rp0</strong></div></div></section>
+        <section class="panel history"><div class="history-head"><h3>Transaksi terbaru</h3><span class="count" id="historyCount">0 data</span></div><div class="history-list" id="historyList"><div class="history-empty">Belum ada transaksi hari ini.</div></div></section>
+      </aside>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
 
 <script>
-const KEY="nozil_notes_v3", FOLDER_KEY="nozil_folders_v1";
-let filter="all", activeFolder="all", activeAlarm=null, selectedId=null, audioCtx=null, beepTimer=null;
-const list=document.getElementById("list"), search=document.getElementById("search"), sortBy=document.getElementById("sortBy");
+(() => {
+  // Firebase Realtime Database yang diberikan pengguna.
+  const firebaseConfig = {
+    databaseURL: "https://khatulistiwa-db7cc-default-rtdb.asia-southeast1.firebasedatabase.app"
+  };
 
-function getNotes(){return JSON.parse(localStorage.getItem(KEY)||"[]")}
-function saveNotes(data){localStorage.setItem(KEY,JSON.stringify(data))}
-function getFolders(){let f=JSON.parse(localStorage.getItem(FOLDER_KEY)||"[]"); if(!f.length){f=["Umum","Penting","Kerja","Pribadi"];localStorage.setItem(FOLDER_KEY,JSON.stringify(f))} return f}
-function saveFolders(f){localStorage.setItem(FOLDER_KEY,JSON.stringify([...new Set(f.filter(Boolean))]))}
-function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
-function isHeadingLine(line){const s=line.trim();return s.length>2&&s.length<70&&(/[:：]$/.test(s)||(/^[A-Z0-9\s.,'"!?-]+$/.test(s)&&s.length>6))}
-function readableHtml(raw){
-  let lines=String(raw||"").replace(/\r/g,"").split("\n");
-  let html="", list=null;
-  const close=()=>{if(list){html+=`</${list}>`;list=null}}
-  for(let line of lines){
-    let s=line.trim();
-    if(!s){close();continue}
-    let bullet=s.match(/^([•*\-–])\s+(.+)/);
-    let num=s.match(/^(\d+)[.)]\s+(.+)/);
-    if(bullet){if(list!=="ul"){close();html+="<ul>";list="ul"}html+=`<li>${esc(bullet[2])}</li>`;continue}
-    if(num){if(list!=="ol"){close();html+="<ol>";list="ol"}html+=`<li>${esc(num[2])}</li>`;continue}
-    close();
-    if(isHeadingLine(s)) html+=`<h2>${esc(s.replace(/[:：]$/, ""))}</h2>`;
-    else html+=`<p>${esc(s)}</p>`;
+  // Semua data aplikasi ini berada di satu folder khusus agar tidak menimpa node aplikasi lain.
+  const BASE = "catatan_santri_jajan";
+  const PATH = {
+    santri: `${BASE}/santri`,
+    produk: `${BASE}/produk`,
+    transaksi: `${BASE}/transaksi`
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const rupiah = (n) => new Intl.NumberFormat("id-ID", {style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
+  const todayKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  };
+  const clean = (v) => String(v ?? "").trim();
+  const norm = (v) => clean(v).toLocaleLowerCase("id-ID");
+
+  let db = null;
+  let santri = [];
+  let produk = [];
+  let todayTransactions = [];
+  let selectedStudent = null;
+  let selectedProduct = null;
+  let activeStudentIndex = -1;
+  let activeProductIndex = -1;
+  let saving = false;
+
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    setStatus(true, "Firebase terhubung");
+    listenMasterData();
+    listenTransactions();
+  } catch (err) {
+    console.error(err);
+    setStatus(false, "Firebase gagal dimulai");
+    showToast("Firebase gagal dimulai. Periksa koneksi dan konfigurasi.");
   }
-  close();
-  return html || "<p>Catatan kosong.</p>";
-}
-function openReader(id){
-  const n=getNotes().find(x=>x.id===id); if(!n)return;
-  selectedId=id;
-  document.getElementById("readerTitle").textContent=n.title||"Tanpa Judul";
-  document.getElementById("readerBody").innerHTML=readableHtml(n.body||"");
-  document.getElementById("readerMeta").innerHTML=`<span>📁 ${esc(n.folder||'Umum')}</span><span>${n.tag?'#'+esc(n.tag):'Catatan'}</span><span>${new Date(n.updated||Date.now()).toLocaleString('id-ID')}</span>`;
-  document.getElementById("readerEditBtn").onclick=()=>location.href='catatan.html?id='+encodeURIComponent(id);
-  document.getElementById("reader").style.display="block";
-}
-function closeReader(){document.getElementById("reader").style.display="none"}
 
-function toast(msg,type="success"){const t=document.getElementById("toast");t.className="toast "+type;t.textContent=msg;t.style.display="block";clearTimeout(t._timer);t._timer=setTimeout(()=>t.style.display="none",2400)}
-function modal(title,text,buttons,extra=""){document.getElementById("modalTitle").textContent=title;document.getElementById("modalText").textContent=text;document.getElementById("modalExtra").innerHTML=extra;document.getElementById("modalBtns").innerHTML=buttons.map(b=>`<button class="${b.cls||'cancel'}" onclick="${b.onclick}">${b.text}</button>`).join("");document.getElementById("mainModal").style.display="flex"}
-function closeModal(){document.getElementById("mainModal").style.display="none"}
-function setFilter(v){filter=v;document.querySelectorAll('#filters button').forEach(b=>b.classList.remove('active'));const btn=[...document.querySelectorAll('#filters button')].find(b=>b.getAttribute('onclick')===`setFilter('${v}')`);if(btn)btn.classList.add('active');render()}
-function setFolder(v){activeFolder=v;renderFolderBar();render()}
-function renderFolderBar(){const folders=getFolders();let html=`<button class="folderChip ${activeFolder==='all'?'active':''}" onclick="setFolder('all')">Semua Folder</button>`;html+=folders.map(f=>`<button class="folderChip ${activeFolder===f?'active':''}" onclick="setFolder('${esc(f)}')">📁 ${esc(f)}</button>`).join("");html+=`<button class="folderChip add" onclick="addFolder()">+ Folder</button>`;document.getElementById("folderBar").innerHTML=html}
-function addFolder(){modal("Folder Baru","Buat folder agar catatan lebih rapi dan profesional.",[{text:"Batal",cls:"cancel",onclick:"closeModal()"},{text:"Simpan",cls:"primary",onclick:"saveNewFolder()"}],`<input class="input" id="folderName" placeholder="Contoh: Hafalan, Kerja, Belanja">`);setTimeout(()=>document.getElementById('folderName')?.focus(),80)}
-function saveNewFolder(){const name=(document.getElementById("folderName").value||"").trim();if(!name)return toast("Nama folder belum diisi","warn");let f=getFolders();f.push(name);saveFolders(f);closeModal();activeFolder=name;toast("Folder berhasil dibuat");renderFolderBar();render()}
-function bgStyle(n){if(n.customImage)return `background:linear-gradient(#0009,#0009),url(${n.customImage}) center/cover;color:white;`;return n.bgStyle||"background:linear-gradient(135deg,#0f172a,#1e3a8a);color:white;"}
-function getFiltered(){const q=search.value.toLowerCase();return getNotes().filter(n=>{const text=((n.title||"")+" "+(n.body||"")+" "+(n.tag||"")+" "+(n.folder||"Umum")).toLowerCase();if(q&&!text.includes(q))return false;if(activeFolder!=="all"&&(n.folder||"Umum")!==activeFolder)return false;if(filter==="pin"&&!n.pin)return false;if(filter==="alarm"&&!n.alarmActive)return false;if(filter==="favorite"&&!n.favorite)return false;if(filter==="archive"&&!n.archive)return false;if(filter!=="archive"&&n.archive)return false;return true})}
-function sortNotes(notes){const s=sortBy.value;if(s==="title")notes.sort((a,b)=>(a.title||"").localeCompare(b.title||""));else if(s==="alarm")notes.sort((a,b)=>new Date(a.alarmTime||8640000000000000)-new Date(b.alarmTime||8640000000000000));else notes.sort((a,b)=>(b.pin===true)-(a.pin===true)||(b.favorite===true)-(a.favorite===true)||(b.updated||0)-(a.updated||0));return notes}
-function renderStats(){const n=getNotes();document.getElementById("stats").innerHTML=`<div class="stat"><b>${n.filter(x=>!x.archive).length}</b><span>Aktif</span></div><div class="stat"><b>${n.filter(x=>x.pin).length}</b><span>Pin</span></div><div class="stat"><b>${n.filter(x=>x.alarmActive).length}</b><span>Alarm</span></div><div class="stat"><b>${getFolders().length}</b><span>Folder</span></div>`}
-function render(){renderFolderBar();renderStats();let notes=sortNotes(getFiltered());if(!notes.length){list.innerHTML='<div class="empty">Belum ada catatan.<br>Tekan + Catatan untuk mulai.</div>';return}list.innerHTML=notes.map(n=>`<div class="card" style="${bgStyle(n)}"><button class="pinBtn" onclick="quickPin('${n.id}')">${n.pin?'📌':'＋'}</button><h3>${n.pin?'📌 ':''}${n.favorite?'⭐ ':''}${esc(n.title||'Tanpa Judul')}</h3><p style="font-size:${n.fontSize||18}px;color:${n.textColor||'inherit'}">${esc((n.body||'').trim().slice(0,220))}${(n.body||'').length>220?'...':''}</p><div class="badge">📁 ${esc(n.folder||'Umum')}</div><div class="meta"><span>${n.tag?'#'+esc(n.tag):'Catatan'}</span><span>${n.alarmActive?'⏰ '+esc(n.alarmTime||'Alarm aktif'):''}</span><span>${new Date(n.updated||Date.now()).toLocaleDateString('id-ID')}</span></div><div class="actions"><button class="view" onclick="openReader('${n.id}')">Lihat</button><a class="edit" href="catatan.html?id=${n.id}">Edit</a><button class="del" onclick="askDelete('${n.id}')">Hapus</button><button class="more" onclick="openSheet('${n.id}')">⋯</button></div></div>`).join("")}
-function askDelete(id){selectedId=id;modal("Hapus Catatan?","Catatan ini akan dihapus dari perangkat ini. Pastikan sudah backup kalau penting.",[{text:"Batal",cls:"cancel",onclick:"closeModal()"},{text:"Ya, Hapus",cls:"confirm",onclick:"confirmDelete()"}])}
-function confirmDelete(){if(selectedId){saveNotes(getNotes().filter(n=>n.id!==selectedId));toast("Catatan berhasil dihapus");render()}selectedId=null;closeModal();closeSheet()}
-function openSheet(id){selectedId=id;document.getElementById("actionSheet").classList.add("show")}
-function closeSheet(){document.getElementById("actionSheet").classList.remove("show")}
-function getSelected(){return getNotes().find(n=>n.id===selectedId)}
-function updateSelected(fn){let notes=getNotes().map(n=>{if(n.id===selectedId){fn(n);n.updated=Date.now()}return n});saveNotes(notes);render()}
-function quickPin(id){selectedId=id;updateSelected(n=>n.pin=!n.pin);toast("Status pin diperbarui")}
-function toggleFavorite(){updateSelected(n=>n.favorite=!n.favorite);toast("Favorit diperbarui");closeSheet()}
-function toggleArchive(){updateSelected(n=>n.archive=!n.archive);toast("Status arsip diperbarui");closeSheet()}
-function copyNoteText(){const n=getSelected();if(!n)return;navigator.clipboard?.writeText((n.title||"")+"\n\n"+(n.body||""));toast("Isi catatan disalin");closeSheet()}
-function askDeleteFromSheet(){askDelete(selectedId)}
-function openMoveFolder(){const opts=getFolders().map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join("");modal("Pindah Folder","Pilih folder tujuan untuk catatan ini.",[{text:"Batal",cls:"cancel",onclick:"closeModal()"},{text:"Pindah",cls:"primary",onclick:"moveFolderNow()"}],`<select class="input" id="moveFolder">${opts}</select>`)}
-function moveFolderNow(){const f=document.getElementById("moveFolder").value;updateSelected(n=>n.folder=f);toast("Catatan dipindahkan ke folder "+f);closeModal();closeSheet()}
-
-async function requestNotif(){
-  if(!('Notification' in window))return false;
-  if(Notification.permission==='default')await Notification.requestPermission();
-  return Notification.permission==='granted';
-}
-
-async function showSystemNotif(note){
-  const ok=await requestNotif();
-  if(!ok)return;
-  try{
-    if(navigator.serviceWorker?.ready){
-      const reg=await navigator.serviceWorker.ready;
-      reg.showNotification(note.title||'Alarm Catatan',{
-        body:(note.body||'Catatan penting').slice(0,180),
-        tag:'nozil-note-'+note.id,
-        renotify:true,
-        vibrate:[300,120,300],
-        requireInteraction:true,
-        icon:'./icon-192.png',
-        badge:'./icon-192.png',
-        data:{id:note.id}
-      });
-    }else{
-      new Notification(note.title||'Alarm Catatan',{body:(note.body||'Catatan penting').slice(0,180),icon:'./icon-192.png'});
+  function setStatus(ok, text) {
+    $("statusDot").classList.toggle("online", !!ok);
+    $("statusText").textContent = text;
+  }
+  function showToast(message) {
+    const el = $("toast"); el.textContent = message; el.classList.add("show");
+    clearTimeout(showToast.timer); showToast.timer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  function toList(raw, type) {
+    if (!raw) return [];
+    const arr = Array.isArray(raw) ? raw.map((v,i)=>[String(i),v]) : Object.entries(raw);
+    return arr.map(([id,v]) => {
+      if (typeof v === "string" || typeof v === "number") {
+        return type === "santri" ? {id, nama:String(v)} : {id, nama:String(v), harga:0};
+      }
+      if (!v || typeof v !== "object") return null;
+      const nama = v.nama ?? v.name ?? v.namaSantri ?? v.produk ?? v.namaProduk ?? v.title ?? "";
+      const harga = Number(v.harga ?? v.price ?? v.jual ?? v.hargaJual ?? 0);
+      return {id, nama:clean(nama), harga:Number.isFinite(harga)?harga:0};
+    }).filter(x => x && x.nama);
+  }
+  function listenMasterData() {
+    db.ref(PATH.santri).on("value", snap => {
+      santri = toList(snap.val(), "santri").sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
+      updateWarning();
+    }, err => { console.error(err); setStatus(false,"Tidak bisa membaca data santri"); });
+    db.ref(PATH.produk).on("value", snap => {
+      produk = toList(snap.val(), "produk").filter(p=>p.harga>=0).sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
+      updateWarning();
+    }, err => { console.error(err); setStatus(false,"Tidak bisa membaca data produk"); });
+  }
+  function listenTransactions() {
+    db.ref(PATH.transaksi).limitToLast(150).on("value", snap => {
+      const raw = snap.val() || {};
+      const list = Object.entries(raw).map(([id,v])=>({id,...v})).filter(v=>v && v.tanggal===todayKey()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      todayTransactions = list;
+      renderSummary();
+      setStatus(true,"Firebase terhubung");
+    }, err => { console.error(err); setStatus(false,"Gagal membaca transaksi"); });
+  }
+  function updateWarning() {
+    const messages=[];
+    if (!santri.length) messages.push('Data nama santri belum tersedia. Tambahkan melalui halaman <b>produk.html</b> pada bagian data santri.');
+    if (!produk.length) messages.push('Data produk dan harga belum tersedia. Tambahkan melalui halaman <b>produk.html</b> pada bagian produk.');
+    $("dataWarning").innerHTML = messages.join("<br>");
+    $("dataWarning").classList.toggle("show", messages.length>0);
+  }
+  function showSuggestions(container, list, activeIndex, type) {
+    container.innerHTML = "";
+    if (!list.length) { container.innerHTML='<div class="empty-suggestion">Tidak ditemukan. Coba kata kunci lain.</div>'; container.classList.add("show"); return; }
+    list.slice(0,30).forEach((item,index)=>{
+      const btn=document.createElement("button"); btn.type="button"; btn.className="suggestion"+(index===activeIndex?" active":"");
+      const name=document.createElement("span"); name.className="suggestion-name"; name.textContent=item.nama;
+      const meta=document.createElement("span"); meta.className="suggestion-meta"; meta.textContent=type==="produk"?rupiah(item.harga):"Pilih santri";
+      btn.append(name,meta);
+      btn.addEventListener("mousedown",e=>e.preventDefault());
+      btn.addEventListener("click",()=>type==="santri"?chooseStudent(item):chooseProduct(item));
+      container.appendChild(btn);
+    });
+    container.classList.add("show");
+  }
+  function filterList(list, query) {
+    const q=norm(query); if(!q) return list.slice(0,30);
+    return list.filter(item=>norm(item.nama).includes(q)).sort((a,b)=>{
+      const aa=norm(a.nama),bb=norm(b.nama); return (aa.startsWith(q)?0:1)-(bb.startsWith(q)?0:1) || aa.localeCompare(bb,"id");
+    }).slice(0,30);
+  }
+  function chooseStudent(item) {
+    selectedStudent=item; $("studentInput").value=item.nama;
+    $("studentSuggestions").classList.remove("show");
+    $("studentSelected").textContent="✓ "+item.nama; $("studentSelected").classList.add("show");
+    $("productWrap").style.display="block"; $("productInput").focus(); updateTotal();
+  }
+  function chooseProduct(item) {
+    selectedProduct=item; $("productInput").value=item.nama;
+    $("productSuggestions").classList.remove("show");
+    $("productSelected").textContent="✓ "+item.nama+" · "+rupiah(item.harga); $("productSelected").classList.add("show");
+    updateTotal(); $("qtyInput").focus(); $("qtyInput").select();
+  }
+  function updateTotal() {
+    const qty=Math.max(1,parseInt($("qtyInput").value,10)||1);
+    $("totalValue").textContent=rupiah(selectedProduct?selectedProduct.harga*qty:0);
+    $("saveBtn").disabled=!(selectedStudent && selectedProduct && selectedProduct.harga>=0) || saving;
+  }
+  function resetEntry(focus=true) {
+    selectedStudent=null; selectedProduct=null; activeStudentIndex=-1; activeProductIndex=-1;
+    $("studentInput").value=""; $("productInput").value=""; $("qtyInput").value="1";
+    $("productWrap").style.display="none";
+    $("studentSelected").textContent=""; $("studentSelected").classList.remove("show");
+    $("productSelected").textContent=""; $("productSelected").classList.remove("show");
+    $("studentSuggestions").classList.remove("show"); $("productSuggestions").classList.remove("show");
+    $("totalValue").textContent=rupiah(0); $("saveBtn").disabled=true;
+    $("entryNumber").textContent=(todayTransactions.length+1)+".";
+    if(focus) $("studentInput").focus();
+  }
+  async function saveTransaction() {
+    if(saving || !selectedStudent || !selectedProduct) return;
+    const qty=Math.max(1,Math.floor(Number($("qtyInput").value)||1));
+    const harga=Number(selectedProduct.harga)||0;
+    if(!selectedStudent.id || !selectedProduct.id){showToast("Data santri atau produk tidak valid.");return;}
+    if(harga<0){showToast("Harga produk tidak valid.");return;}
+    saving=true; $("saveBtn").disabled=true; $("saveBtn").textContent="Menyimpan...";
+    const now=Date.now();
+    const record={
+      santriId:selectedStudent.id, santriNama:selectedStudent.nama,
+      produkId:selectedProduct.id, produkNama:selectedProduct.nama,
+      hargaSatuan:harga, jumlah:qty, total:harga*qty,
+      tanggal:todayKey(), createdAt:now,
+      waktu:new Date(now).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"})
+    };
+    try {
+      await db.ref(PATH.transaksi).push(record);
+      showToast("Tersimpan: "+record.santriNama+" · "+record.produkNama+" · "+rupiah(record.total));
+      resetEntry(true);
+    } catch(err) {
+      console.error(err); showToast("Gagal menyimpan: "+(err.message||"periksa izin Firebase"));
+    } finally {
+      saving=false; $("saveBtn").innerHTML='Simpan transaksi <span aria-hidden="true">↵</span>'; updateTotal();
     }
-  }catch(e){console.log(e)}
-}
+  }
+  function renderSummary() {
+    const total=todayTransactions.reduce((sum,t)=>sum+(Number(t.total)||0),0);
+    $("todayCount").textContent=todayTransactions.length;
+    $("todayTotal").textContent=rupiah(total);
+    $("historyCount").textContent=todayTransactions.length+" data";
+    $("entryNumber").textContent=(todayTransactions.length+1)+".";
+    const list=$("historyList"); list.innerHTML="";
+    if(!todayTransactions.length){list.innerHTML='<div class="history-empty">Belum ada transaksi hari ini.<br>Transaksi yang disimpan akan muncul di sini.</div>';return;}
+    todayTransactions.slice(0,12).forEach(t=>{
+      const row=document.createElement("div");row.className="history-item";
+      const main=document.createElement("div");main.className="history-main";
+      const name=document.createElement("div");name.className="history-name";name.textContent=t.santriNama||"Santri";
+      const detail=document.createElement("div");detail.className="history-detail";detail.textContent=`${t.produkNama||"Produk"} × ${t.jumlah||1} · ${t.waktu||""}`;
+      const price=document.createElement("div");price.className="history-price";price.textContent=rupiah(t.total);
+      main.append(name,detail);row.append(main,price);list.appendChild(row);
+    });
+  }
 
-function startBeep(type="beep-premium",volume=0.35){stopBeep();audioCtx=new (window.AudioContext||window.webkitAudioContext)();let step=0;beepTimer=setInterval(()=>{step++;const pattern={"beep-normal":[850,420,900],"beep-fast":[1000,180,300],"beep-slow":[620,700,1300],"beep-premium":[880,180,260,1170,180,520],"beep-deep":[320,600,1000],"beep-soft":[520,300,900],"beep-triple":[900,130,190,900,120,190,900,130,650],"beep-rising":[520+step*35,260,650],"digital":[1200,120,180,900,120,500],"classic":[700,500,750],"emergency":[1300,160,220],"minimal-tick":[420,80,700]}[type]||[850,420,900];playPattern(pattern,volume)},900)}
-function playPattern(arr,volume){let delay=0;for(let i=0;i<arr.length;i+=3){setTimeout(()=>playTone(arr[i],arr[i+1],volume),delay);delay+=arr[i+2]||300}}
-function playTone(freq,dur,volume){if(!audioCtx)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type="sine";osc.frequency.value=freq;gain.gain.value=volume;osc.connect(gain);gain.connect(audioCtx.destination);osc.start();setTimeout(()=>osc.stop(),dur);if(navigator.vibrate)navigator.vibrate(120)}
-function stopBeep(){if(beepTimer)clearInterval(beepTimer);beepTimer=null}
-function showAlarm(note){activeAlarm=note;document.getElementById("alarmTitle").textContent=note.title||"Alarm Catatan";document.getElementById("alarmBody").textContent=note.body||"Catatan penting";document.getElementById("alarmCard").style.cssText=bgStyle(note);document.getElementById("alarmBox").style.display="flex";showSystemNotif(note);startBeep(note.alarmSound||"beep-premium",(note.alarmVolume||55)/100)}
-function finishAlarm(){stopBeep();document.getElementById("alarmBox").style.display="none";if(!activeAlarm)return;let notes=getNotes().map(n=>{if(n.id===activeAlarm.id){if(n.repeatAlarm==="daily"){const d=new Date(n.alarmTime);d.setDate(d.getDate()+1);n.alarmTime=d.toISOString().slice(0,16)}else n.alarmActive=false;n.updated=Date.now()}return n});saveNotes(notes);activeAlarm=null;toast("Alarm selesai");render()}
-function snoozeAlarm(){stopBeep();document.getElementById("alarmBox").style.display="none";if(!activeAlarm)return;let minutes=Number(activeAlarm.snoozeMinutes||5);let notes=getNotes().map(n=>{if(n.id===activeAlarm.id){n.alarmTime=new Date(Date.now()+minutes*60000).toISOString().slice(0,16);n.updated=Date.now()}return n});saveNotes(notes);activeAlarm=null;toast("Alarm ditunda "+minutes+" menit");render()}
-function checkAlarm(){if(activeAlarm)return;const now=Date.now();const due=getNotes().find(n=>n.alarmActive&&n.alarmTime&&Math.abs(new Date(n.alarmTime).getTime()-now)<30000);if(due)showAlarm(due)}
-
-
-function setViewMode(){
- const m=document.getElementById('viewMode').value;
- localStorage.setItem('nozil_super_view',m);
- document.body.className=document.body.className.replace(/vm-[^ ]+/g,'');
- document.body.classList.add('vm-'+m);
-}
-window.addEventListener('load',()=>{
- const m=localStorage.getItem('nozil_super_view')||'ultra';
- const v=document.getElementById('viewMode');
- if(v){v.value=m;}
- document.body.classList.add('vm-'+m);
-});
-
-search.oninput=render;
-setFilter('all');
-render();
-setInterval(checkAlarm,8000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAlarm()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReader()});
-requestNotif();
-
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
-}
-</script>
-
-<script id="builder-ready-js">
-window.NozilBuilderRegistry={
- header:{editable:['color','background','shadow','radius']},
- card:{editable:['color','background','shadow','radius','padding']},
- button:{editable:['color','background','radius']},
- popup:{editable:['color','background','radius','animation']}
-};
-document.querySelectorAll('header,.header').forEach(e=>e.setAttribute('data-builder','header'));
-document.querySelectorAll('.card').forEach(e=>e.setAttribute('data-builder','card'));
-document.querySelectorAll('button').forEach(e=>e.setAttribute('data-builder','button'));
-</script>
-
-<style id="builder-v4">
-[data-builder]{position:relative}
-.builder-hover{outline:2px solid #38bdf8!important}
-.builder-selected{outline:3px solid #facc15!important}
-</style>
-<script>
-window.NozilTheme={
- version:'4.0',
- variables:[
- 'header-bg','card-bg','card-radius','card-shadow',
- 'button-bg','button-radius','popup-bg','popup-radius',
- 'text-primary','text-secondary','nav-bg','search-bg'
- ]
-};
-
-window.NozilBuilderRegistry={
- header:{editable:['appearance','layout','shadow']},
- search:{editable:['appearance','typography']},
- noteCard:{editable:['appearance','border','shadow','animation']},
- modal:{editable:['appearance','animation']},
- navbar:{editable:['appearance','layout']}
-};
-
-window.NozilBuilder={
- selected:null,
- select(el){
-   document.querySelectorAll('.builder-selected').forEach(x=>x.classList.remove('builder-selected'));
-   this.selected=el;
-   el.classList.add('builder-selected');
- },
- getSelected(){return this.selected;}
-};
-
-document.addEventListener('mouseover',e=>{
- const el=e.target.closest('[data-builder]');
- if(el) el.classList.add('builder-hover');
-});
-document.addEventListener('mouseout',e=>{
- const el=e.target.closest('[data-builder]');
- if(el) el.classList.remove('builder-hover');
-});
-document.addEventListener('click',e=>{
- const el=e.target.closest('[data-builder]');
- if(el) window.NozilBuilder.select(el);
-},true);
-</script>
-
-<style id="builder-v5">
-.builder-toolbar{position:fixed;top:10px;right:10px;z-index:99999;background:#111827;color:#fff;padding:10px;border-radius:14px}
-</style>
-<script>
-window.NozilBuilderHistory=[];
-window.NozilBuilderFuture=[];
-window.NozilBuilderRegistry=window.NozilBuilderRegistry||{};
-window.NozilBuilderRegistry.layerTree={
- app:['header','search','folder','filters','stats','notes','reader','popup','nav']
-};
-window.NozilBuilderTheme={
- vars:['--header-bg','--card-bg','--card-radius','--card-shadow','--button-bg','--popup-bg','--nav-bg','--search-bg']
-};
-function builderUndo(){}
-function builderRedo(){}
-</script>
-<div class="builder-toolbar">Builder V5 Ready</div>
-
-<style id="builder-v6">
-[data-builder][data-name]{position:relative}
-.builder-label{position:fixed;z-index:999999;background:#0f172a;color:#fff;padding:4px 8px;border-radius:8px;font-size:12px;pointer-events:none}
-</style>
-<script>
-window.NozilTheme={version:'6.0',vars:{}};
-window.NozilBuilder={
- history:[],
- selected:null,
- select(el){this.selected=el;localStorage.setItem('nozil_builder_selected',el.dataset.componentId||'');},
- save(){localStorage.setItem('nozil_builder_state',JSON.stringify(this.export()));},
- export(){return {theme:window.NozilTheme};},
- layers(){return ['Header','Search','Folder','Filters','Stats','Notes','Reader','Modal','Navigation'];}
-};
-document.querySelectorAll('[data-builder]').forEach((el,i)=>{
- if(!el.dataset.name) el.dataset.name=el.dataset.builder;
- if(!el.dataset.category) el.dataset.category='component';
- if(!el.dataset.editable) el.dataset.editable='all';
- if(!el.dataset.componentId) el.dataset.componentId=el.dataset.builder+'-'+(i+1);
-});
-</script>
-
-<style>
-.builder-badge{position:fixed;top:10px;left:10px;z-index:99999;background:#0f172a;color:#fff;padding:8px 12px;border-radius:12px;border:1px solid #334155}
-</style>
-<div class="builder-badge">Builder V7 Ready</div>
-<script>
-window.NozilBridge={
- send(type,data){
-   window.parent.postMessage({source:'nozil',type,data},'*');
- },
- saveTheme(theme){
-   localStorage.setItem('nozil_theme',JSON.stringify(theme));
- },
- loadTheme(){
-   return JSON.parse(localStorage.getItem('nozil_theme')||'{}');
- }
-};
-
-window.addEventListener('message',e=>{
- const msg=e.data||{};
- if(msg.type==='select'){
-   const el=document.querySelector('[data-component-id="'+msg.id+'"]');
-   if(el && window.NozilBuilder) window.NozilBuilder.select(el);
- }
- if(msg.type==='theme'){
-   localStorage.setItem('nozil_theme',JSON.stringify(msg.data));
- }
-});
+  $("studentInput").addEventListener("input",()=>{
+    selectedStudent=null; selectedProduct=null; $("productWrap").style.display="none"; $("studentSelected").classList.remove("show"); updateTotal();
+    const matches=filterList(santri,$("studentInput").value); activeStudentIndex=-1; showSuggestions($("studentSuggestions"),matches,activeStudentIndex,"santri");
+  });
+  $("studentInput").addEventListener("keydown",e=>{
+    const matches=filterList(santri,$("studentInput").value);
+    if(e.key==="ArrowDown"&&matches.length){e.preventDefault();activeStudentIndex=Math.min(activeStudentIndex+1,matches.length-1);showSuggestions($("studentSuggestions"),matches,activeStudentIndex,"santri");}
+    else if(e.key==="ArrowUp"&&matches.length){e.preventDefault();activeStudentIndex=Math.max(activeStudentIndex-1,0);showSuggestions($("studentSuggestions"),matches,activeStudentIndex,"santri");}
+    else if(e.key==="Enter"){e.preventDefault();if(activeStudentIndex>=0&&matches[activeStudentIndex])chooseStudent(matches[activeStudentIndex]);else{const exact=santri.find(s=>norm(s.nama)===norm($("studentInput").value));if(exact)chooseStudent(exact);else if(matches.length===1)chooseStudent(matches[0]);}}
+    else if(e.key===" " ){const exact=santri.find(s=>norm(s.nama)===norm($("studentInput").value));if(exact){e.preventDefault();chooseStudent(exact);}}
+    else if(e.key==="Escape")$("studentSuggestions").classList.remove("show");
+  });
+  $("productInput").addEventListener("input",()=>{
+    selectedProduct=null;$("productSelected").classList.remove("show");updateTotal();
+    const matches=filterList(produk,$("productInput").value);activeProductIndex=-1;showSuggestions($("productSuggestions"),matches,activeProductIndex,"produk");
+  });
+  $("productInput").addEventListener("keydown",e=>{
+    const matches=filterList(produk,$("productInput").value);
+    if(e.key==="ArrowDown"&&matches.length){e.preventDefault();activeProductIndex=Math.min(activeProductIndex+1,matches.length-1);showSuggestions($("productSuggestions"),matches,activeProductIndex,"produk");}
+    else if(e.key==="ArrowUp"&&matches.length){e.preventDefault();activeProductIndex=Math.max(activeProductIndex-1,0);showSuggestions($("productSuggestions"),matches,activeProductIndex,"produk");}
+    else if(e.key==="Enter"){e.preventDefault();if(activeProductIndex>=0&&matches[activeProductIndex])chooseProduct(matches[activeProductIndex]);else{const exact=produk.find(p=>norm(p.nama)===norm($("productInput").value));if(exact)chooseProduct(exact);else if(matches.length===1)chooseProduct(matches[0]);}}
+    else if(e.key==="Escape")$("productSuggestions").classList.remove("show");
+  });
+  $("qtyInput").addEventListener("input",updateTotal);
+  $("qtyInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveTransaction();}});
+  $("saveBtn").addEventListener("click",saveTransaction);
+  $("resetBtn").addEventListener("click",()=>resetEntry(true));
+  document.addEventListener("click",e=>{
+    if(!$("studentWrap").contains(e.target))$("studentSuggestions").classList.remove("show");
+    if(!$("productWrap").contains(e.target))$("productSuggestions").classList.remove("show");
+  });
+  const now=new Date(); $("todayLabel").textContent=now.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  resetEntry(false);
+})();
 </script>
 </body>
 </html>
