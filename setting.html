@@ -1,653 +1,364 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<title>Setting App</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
-
-<style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-}
-
-body{
-font-family:'Segoe UI',sans-serif;
-background:#0f172a;
-min-height:100vh;
-overflow-x:hidden;
-color:white;
-padding:16px;
-}
-
-.bg{
-position:fixed;
-inset:0;
-background:
-radial-gradient(circle at top left,#2563eb55,transparent 35%),
-radial-gradient(circle at bottom right,#06b6d455,transparent 35%),
-linear-gradient(135deg,#020617,#0f172a,#111827);
-z-index:-2;
-}
-
-.blur1,
-.blur2{
-position:fixed;
-border-radius:50%;
-filter:blur(100px);
-z-index:-1;
-}
-
-.blur1{
-width:260px;
-height:260px;
-background:#2563eb55;
-top:-70px;
-left:-70px;
-}
-
-.blur2{
-width:260px;
-height:260px;
-background:#06b6d455;
-bottom:-70px;
-right:-70px;
-}
-
-.container{
-max-width:480px;
-margin:auto;
-}
-
-.card{
-background:rgba(255,255,255,0.06);
-backdrop-filter:blur(24px);
-border:1px solid rgba(255,255,255,0.08);
-border-radius:32px;
-padding:22px;
-box-shadow:
-0 10px 40px rgba(0,0,0,0.35),
-inset 0 1px 0 rgba(255,255,255,0.04);
-}
-
-.header{
-text-align:center;
-margin-bottom:24px;
-}
-
-.logo{
-font-size:34px;
-font-weight:900;
-letter-spacing:3px;
-background:linear-gradient(90deg,#60a5fa,#22d3ee);
--webkit-background-clip:text;
--webkit-text-fill-color:transparent;
-}
-
-.sub{
-margin-top:6px;
-font-size:13px;
-color:#94a3b8;
-letter-spacing:1px;
-}
-
-.section{
-margin-bottom:18px;
-padding:18px;
-border-radius:24px;
-background:rgba(255,255,255,0.04);
-border:1px solid rgba(255,255,255,0.06);
-}
-
-.section-title{
-font-size:14px;
-font-weight:800;
-margin-bottom:14px;
-color:#e2e8f0;
-letter-spacing:0.5px;
-}
-
-label{
-display:block;
-margin-bottom:8px;
-font-size:13px;
-font-weight:700;
-color:#cbd5e1;
-}
-
-input{
-width:100%;
-padding:15px;
-border:none;
-outline:none;
-border-radius:18px;
-font-size:15px;
-margin-bottom:12px;
-background:rgba(255,255,255,0.06);
-border:1px solid rgba(255,255,255,0.08);
-color:white;
-transition:0.25s;
-}
-
-input:focus{
-border-color:#38bdf8;
-box-shadow:0 0 0 4px rgba(56,189,248,0.15);
-}
-
-input[type="color"]{
-height:55px;
-padding:6px;
-cursor:pointer;
-}
-
-button{
-width:100%;
-padding:15px;
-border:none;
-border-radius:18px;
-font-size:14px;
-font-weight:800;
-cursor:pointer;
-transition:0.25s;
-color:white;
-}
-
-button:active{
-transform:scale(0.98);
-}
-
-.btn-primary{
-background:linear-gradient(135deg,#2563eb,#06b6d4);
-box-shadow:0 10px 30px rgba(37,99,235,0.35);
-}
-
-.btn-green{
-background:linear-gradient(135deg,#059669,#10b981);
-box-shadow:0 10px 25px rgba(16,185,129,0.30);
-margin-top:12px;
-}
-
-.btn-gray{
-background:rgba(255,255,255,0.06);
-border:1px solid rgba(255,255,255,0.08);
-margin-top:14px;
-}
-
-.row{
-display:flex;
-align-items:center;
-gap:10px;
-padding:12px;
-margin-top:10px;
-border-radius:18px;
-background:rgba(255,255,255,0.04);
-border:1px solid rgba(255,255,255,0.06);
-}
-
-.item-info{
-flex:1;
-overflow:hidden;
-}
-
-.item-name{
-font-size:15px;
-font-weight:700;
-color:#f8fafc;
-white-space:nowrap;
-overflow:hidden;
-text-overflow:ellipsis;
-}
-
-.item-price{
-font-size:12px;
-margin-top:3px;
-color:#94a3b8;
-}
-
-.price-input{
-width:95px;
-margin:0;
-text-align:center;
-padding:12px;
-font-weight:700;
-}
-
-.delete-btn{
-width:48px;
-height:48px;
-border-radius:16px;
-background:rgba(239,68,68,0.12);
-border:1px solid rgba(239,68,68,0.18);
-font-size:18px;
-padding:0;
-flex-shrink:0;
-}
-
-.flex{
-display:flex;
-gap:10px;
-align-items:center;
-}
-
-.flex input{
-margin-bottom:0;
-}
-
-.plus-btn{
-width:58px;
-height:54px;
-padding:0;
-border-radius:18px;
-font-size:24px;
-background:linear-gradient(135deg,#2563eb,#06b6d4);
-flex-shrink:0;
-}
-
-.empty{
-padding:18px;
-text-align:center;
-font-size:14px;
-border-radius:18px;
-background:rgba(255,255,255,0.04);
-border:1px dashed rgba(255,255,255,0.08);
-color:#94a3b8;
-margin-top:10px;
-}
-
-.loading{
-padding:18px;
-text-align:center;
-color:#94a3b8;
-font-weight:700;
-}
-
-.footer{
-margin-top:22px;
-text-align:center;
-font-size:12px;
-color:#64748b;
-}
-
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <title>Catatan Jajan Santri</title>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <style>
+    :root{--bg:#f3f5f8;--panel:#fff;--ink:#172033;--muted:#778196;--line:#e7ebf1;--primary:#1769e0;--primary-dark:#1055bd;--green:#138a55;--red:#c53b46;--shadow:0 10px 35px rgba(24,39,75,.07)}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+    body{min-height:100vh}.app{min-height:100vh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:20px 22px 28px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:#172033;color:white;display:grid;place-items:center;font-weight:800;font-size:19px}.brand h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.4px}.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}.header-right{display:flex;align-items:center;gap:10px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#d59b24}.dot.online{background:#16a36a}.manage{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700}
+    main{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.entry-panel{padding:24px}.section-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px}.section-top h2{font-size:18px;margin:0 0 5px;letter-spacing:-.3px}.section-top p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}.date{font-size:12px;color:var(--muted);white-space:nowrap;padding-top:4px}
+    .entry-label{font-size:12px;font-weight:800;color:#667187;text-transform:uppercase;letter-spacing:.08em;margin-bottom:9px}.entry-box{display:flex;align-items:flex-start;gap:12px;padding:15px 15px 14px;border:2px solid #dce5f2;border-radius:15px;background:#fbfdff;transition:.15s}.entry-box:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px rgba(23,105,224,.08)}.number{font-size:19px;font-weight:800;color:var(--primary);min-width:26px;padding-top:7px}.fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px}.field-wrap{position:relative;min-width:0}.field-title{font-size:10px;color:#8a94a7;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}.entry-input{border:0;outline:0;background:transparent;width:100%;font:600 17px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);padding:2px 0}.entry-input::placeholder{color:#a5adbb;font-weight:500}.product-line{display:flex;align-items:center;gap:10px}.product-line .entry-input{min-width:0}.qty{width:66px;flex:none;border:1px solid var(--line);border-radius:9px;padding:7px 8px;font:700 14px system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;outline:none;background:white}.qty:focus{border-color:var(--primary)}.suggestions{position:absolute;z-index:20;left:-8px;right:-8px;top:calc(100% + 8px);background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 15px 35px rgba(18,32,58,.15);max-height:260px;overflow:auto;padding:5px;display:none}.suggestions.show{display:block}.suggestion{width:100%;border:0;background:white;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 10px;text-align:left;border-radius:8px;cursor:pointer;color:var(--ink)}.suggestion:hover,.suggestion.active{background:#eef5ff}.suggestion-name{font-size:14px;font-weight:650}.suggestion-meta{font-size:12px;color:var(--muted);white-space:nowrap}.empty-suggestion{padding:12px;font-size:13px;color:var(--muted)}.selected-chip{font-size:12px;color:var(--green);font-weight:700;margin-top:2px;display:none}.selected-chip.show{display:block}.cart-items{display:flex;flex-direction:column;gap:5px;margin-top:8px}.cart-row{display:flex;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:8px;background:#eef5ff;font-size:12px}.cart-row strong{white-space:nowrap}.cart-empty{font-size:11px;color:#98a1b0;margin-top:6px}.total-row{border-top:1px solid var(--line);margin-top:15px;padding-top:15px;display:flex;align-items:center;justify-content:space-between;gap:12px}.total-label{font-size:12px;color:var(--muted);font-weight:650}.total-value{font-size:23px;font-weight:850;letter-spacing:-.7px;font-variant-numeric:tabular-nums}.actions{display:flex;gap:9px;margin-top:17px}.save-btn{border:0;border-radius:11px;background:var(--primary);color:white;font-size:14px;font-weight:800;padding:13px 18px;cursor:pointer;flex:1;box-shadow:0 5px 12px rgba(23,105,224,.18)}.save-btn:hover{background:var(--primary-dark)}.save-btn:disabled{opacity:.45;cursor:not-allowed}.reset-btn{border:1px solid var(--line);background:white;color:#5d687c;border-radius:11px;padding:0 15px;font-weight:700;cursor:pointer}.hint{font-size:11px;color:#9099a9;margin-top:13px;line-height:1.6}.key{display:inline-block;border:1px solid #dce1e9;border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#5e6878;background:#fff;font-size:10px;font-weight:800}
+    .side{display:flex;flex-direction:column;gap:16px}.stats{padding:19px 20px}.stats h3,.history h3{font-size:14px;margin:0 0 14px}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f6f8fb;border-radius:12px;padding:13px}.stat span{font-size:11px;color:var(--muted);display:block;margin-bottom:6px}.stat strong{font-size:20px;font-weight:850;font-variant-numeric:tabular-nums}.history{padding:19px 20px;min-height:200px}.history-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.history-head h3{margin:0}.count{font-size:11px;color:var(--muted)}.history-list{display:flex;flex-direction:column;gap:0}.history-item{padding:11px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.history-main{min-width:0}.history-name{font-size:13px;font-weight:750;overflow-wrap:anywhere}.history-detail{font-size:11px;color:var(--muted);margin-top:3px}.history-price{font-size:13px;font-weight:800;white-space:nowrap}.history-actions{display:flex;align-items:center;gap:7px;flex:none}.delete-one{border:1px solid #f1c9cd;background:#fff7f7;color:var(--red);border-radius:7px;padding:5px 8px;font-size:11px;font-weight:750;cursor:pointer}.delete-all{border:1px solid #f1c9cd;background:#fff7f7;color:var(--red);border-radius:8px;padding:7px 9px;font-size:11px;font-weight:800;cursor:pointer}.history-head{flex-wrap:wrap}.history-empty{font-size:12px;color:var(--muted);padding:22px 0;text-align:center;line-height:1.6}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#172033;color:white;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:650;box-shadow:0 10px 25px rgba(0,0,0,.2);transition:.2s;z-index:50;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.warning{background:#fff8e7;border:1px solid #f2dfad;color:#80621c;border-radius:10px;padding:11px 12px;font-size:12px;line-height:1.5;margin-top:13px;display:none}.warning.show{display:block}
+    @media(max-width:760px){.app{padding:14px 12px 22px}header{margin-bottom:15px}.brand h1{font-size:16px}.brand p{font-size:11px}.logo{width:38px;height:38px}.manage{padding:9px 10px;font-size:12px}main{grid-template-columns:1fr;gap:13px}.entry-panel{padding:18px 15px}.section-top{margin-bottom:17px}.date{display:none}.side{display:grid;grid-template-columns:1fr}.stats{padding:15px}.history{padding:16px}.entry-input{font-size:16px}.total-value{font-size:21px}}
+  </style>
 </head>
-
 <body>
+  <div class="app">
+    <header>
+      <div class="brand"><div class="logo">J</div><div><h1>Catatan Jajan Santri</h1><p>Input cepat · Hitung otomatis</p></div></div>
+      <div class="header-right"><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Menghubungkan...</span></div><a class="manage" href="produk.html">Data Santri & Produk ↗</a></div>
+    </header>
 
-<div class="bg"></div>
-<div class="blur1"></div>
-<div class="blur2"></div>
+    <main>
+      <section class="panel entry-panel">
+        <div class="section-top"><div><h2>Input transaksi</h2><p>Pilih santri, lalu ketik jajanan. Spasi = tambah jajanan, Enter = selesai.</p></div><div class="date" id="todayLabel"></div></div>
+        <div class="entry-label">Transaksi baru</div>
+        <div class="entry-box">
+          <div class="number" id="entryNumber">1.</div>
+          <div class="fields">
+            <div class="field-wrap" id="studentWrap">
+              <div class="field-title">Nama santri</div>
+              <input id="studentInput" class="entry-input" type="text" autocomplete="off" placeholder="Ketik nama santri..." aria-label="Nama santri" />
+              <div class="suggestions" id="studentSuggestions"></div>
+              <div class="selected-chip" id="studentSelected"></div>
+            </div>
+            <div class="field-wrap" id="productWrap" style="display:none">
+              <div class="field-title">Jajanan</div>
+              <div class="product-line"><input id="productInput" class="entry-input" type="text" autocomplete="off" placeholder="Ketik nama jajan..." aria-label="Nama produk" /><input id="qtyInput" class="qty" type="number" min="1" step="1" value="1" aria-label="Jumlah" title="Jumlah" /></div>
+              <div class="suggestions" id="productSuggestions"></div>
+              <div class="selected-chip" id="productSelected"></div>
+              <div id="cartItems" class="cart-items"></div>
+            </div>
+          </div>
+        </div>
+        <div class="total-row"><div class="total-label">TOTAL TRANSAKSI</div><div class="total-value" id="totalValue">Rp0</div></div>
+        <div class="actions"><button class="save-btn" id="saveBtn" disabled>Simpan transaksi <span aria-hidden="true">↵</span></button><button class="reset-btn" id="resetBtn" type="button">Reset</button></div>
+        <div class="hint"><span class="key">↑</span> <span class="key">↓</span> pilih saran &nbsp; <span class="key">Enter</span> pilih / simpan &nbsp; <span class="key">Spasi</span> lanjut ke jajanan setelah nama dipilih.</div>
+        <div class="warning" id="dataWarning"></div>
+      </section>
 
-<div class="container">
-
-<div class="card">
-
-<div class="header">
-<div class="logo">MAQSHOF</div>
-<div class="sub">SETTING PANEL</div>
-</div>
-
-<!-- LABEL -->
-<div class="section">
-
-<div class="section-title">
-🏷️ Custom Label
-</div>
-
-<input
-type="text"
-id="labelApp"
-placeholder="Contoh : Kantin / Kas / Inventaris"
->
-
-<button class="btn-primary" onclick="saveLabel()">
-Simpan Label
-</button>
-
-</div>
-
-<!-- THEME -->
-<div class="section">
-
-<div class="section-title">
-🎨 Warna Tampilan
-</div>
-
-<label>Primary Color</label>
-<input type="color" id="colorPrimary">
-
-<label>Background Color</label>
-<input type="color" id="colorBg">
-
-<button class="btn-primary" onclick="saveTheme()">
-Simpan Warna
-</button>
-
-</div>
-
-<!-- WA -->
-<div class="section">
-
-<div class="section-title">
-📱 WhatsApp
-</div>
-
-<input type="text" id="wa1" placeholder="628xxx">
-<input type="text" id="wa2" placeholder="628xxx">
-<input type="text" id="wa3" placeholder="628xxx">
-<input type="text" id="wa4" placeholder="628xxx">
-
-<button class="btn-primary" onclick="saveWA()">
-Simpan Nomor
-</button>
-
-</div>
-
-<!-- ITEM -->
-<div class="section">
-
-<div class="section-title">
-🍔 Item & Harga
-</div>
-
-<div class="flex">
-
-<input
-type="text"
-id="namaItem"
-placeholder="Nama item"
->
-
-<input
-type="number"
-id="hargaItem"
-placeholder="Harga"
->
-
-<button onclick="tambahItem()" class="plus-btn">
-+
-</button>
-
-</div>
-
-<div id="listItem" class="loading">
-Loading...
-</div>
-
-<button class="btn-green" onclick="undo()">
-↩️ Undo Hapus
-</button>
-
-</div>
-
-<button class="btn-gray" onclick="kembali()">
-⬅️ Kembali
-</button>
-
-<div class="footer">
-MAQSHOF • Smart Dashboard System
-</div>
-
-</div>
-</div>
-
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+      <aside class="side">
+        <section class="panel stats"><h3>Ringkasan hari ini</h3><div class="stat-grid"><div class="stat"><span>Transaksi tersimpan</span><strong id="todayCount">0</strong></div><div class="stat"><span>Total jajan</span><strong id="todayTotal">Rp0</strong></div></div></section>
+        <section class="panel history"><div class="history-head"><h3>Transaksi terbaru</h3><span class="count" id="historyCount">0 data</span><button class="delete-all" id="deleteAllBtn" type="button">Hapus semua transaksi</button></div><div class="history-list" id="historyList"><div class="history-empty">Belum ada transaksi hari ini.</div></div></section>
+      </aside>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
 
 <script>
-
-firebase.initializeApp({
-databaseURL:"https://khatulistiwa-db7cc-default-rtdb.asia-southeast1.firebasedatabase.app"
-});
-
-const db=firebase.database();
-
-let lastDeleted=null;
-
-// LOAD ITEM
-function loadItems(){
-
-let list=document.getElementById("listItem");
-
-list.innerHTML=`
-<div class="loading">
-Loading...
-</div>
-`;
-
-db.ref("items").on("value",snap=>{
-
-list.innerHTML="";
-
-if(!snap.exists()){
-
-list.innerHTML=`
-<div class="empty">
-Belum ada item
-</div>
-`;
-
-return;
-
-}
-
-snap.forEach(c=>{
-
-let key=c.key;
-let data=c.val();
-
-let nama=data.nama || data;
-let harga=data.harga || 0;
-
-let div=document.createElement("div");
-
-div.className="row";
-
-div.innerHTML=`
-
-<div class="item-info">
-
-<div class="item-name">
-${nama}
-</div>
-
-<div class="item-price">
-Rp ${Number(harga).toLocaleString("id-ID")}
-</div>
-
-</div>
-
-<input
-type="number"
-value="${harga}"
-class="price-input"
-onchange="updateHarga('${key}',this.value)"
->
-
-<button
-class="delete-btn"
-onclick="hapusItem('${key}')"
->
-🗑️
-</button>
-
-`;
-
-list.appendChild(div);
-
-});
-
-});
-
-}
-
-// TAMBAH ITEM
-function tambahItem(){
-
-let nama=document.getElementById("namaItem").value.trim();
-
-let harga=document.getElementById("hargaItem").value;
-
-if(!nama || !harga){
-
-alert("Isi nama dan harga");
-return;
-
-}
-
-db.ref("items").push({
-nama:nama,
-harga:Number(harga)
-});
-
-document.getElementById("namaItem").value="";
-document.getElementById("hargaItem").value="";
-
-}
-
-// UPDATE HARGA
-function updateHarga(key,harga){
-
-db.ref("items/"+key+"/harga")
-.set(Number(harga));
-
-}
-
-// HAPUS
-function hapusItem(key){
-
-db.ref("items/"+key)
-.once("value")
-.then(snap=>{
-
-lastDeleted={
-key:key,
-value:snap.val()
-};
-
-db.ref("items/"+key).remove();
-
-});
-
-}
-
-// UNDO
-function undo(){
-
-if(!lastDeleted){
-
-alert("Tidak ada item yang dihapus");
-return;
-
-}
-
-db.ref("items/"+lastDeleted.key)
-.set(lastDeleted.value);
-
-lastDeleted=null;
-
-}
-
-// SAVE LABEL
-function saveLabel(){
-
-let val=document.getElementById("labelApp").value;
-
-db.ref("config/label").set(val);
-
-alert("Label disimpan");
-
-}
-
-// SAVE THEME
-function saveTheme(){
-
-let primary=document.getElementById("colorPrimary").value;
-
-let bg=document.getElementById("colorBg").value;
-
-db.ref("config/theme").set({
-primary:primary,
-bg:bg
-});
-
-alert("Warna disimpan");
-
-}
-
-// SAVE WA
-function saveWA(){
-
-let data={
-
-wa1:document.getElementById("wa1").value,
-wa2:document.getElementById("wa2").value,
-wa3:document.getElementById("wa3").value,
-wa4:document.getElementById("wa4").value
-
-};
-
-db.ref("config/wa").set(data);
-
-alert("Nomor WA disimpan");
-
-}
-
-// LOAD CONFIG
-function loadConfig(){
-
-db.ref("config").once("value",snap=>{
-
-let data=snap.val() || {};
-
-if(data.label){
-
-document.getElementById("labelApp").value=data.label;
-
-}
-
-if(data.theme){
-
-document.getElementById("colorPrimary").value=
-data.theme.primary || "#2563eb";
-
-document.getElementById("colorBg").value=
-data.theme.bg || "#0f172a";
-
-}
-
-if(data.wa){
-
-document.getElementById("wa1").value=data.wa.wa1 || "";
-document.getElementById("wa2").value=data.wa.wa2 || "";
-document.getElementById("wa3").value=data.wa.wa3 || "";
-document.getElementById("wa4").value=data.wa.wa4 || "";
-
-}
-
-});
-
-}
-
-// BACK
-function kembali(){
-
-window.location.href="index.html";
-
-}
-
-// INIT
-window.onload=function(){
-
-loadItems();
-loadConfig();
-
-}
-
+(() => {
+  // Firebase Realtime Database yang diberikan pengguna.
+  const firebaseConfig = {
+    databaseURL: "https://khatulistiwa-db7cc-default-rtdb.asia-southeast1.firebasedatabase.app"
+  };
+
+  // Semua data aplikasi ini berada di satu folder khusus agar tidak menimpa node aplikasi lain.
+  const BASE = "catatan_santri_jajan";
+  const PATH = {
+    santri: `${BASE}/santri`,
+    produk: `${BASE}/produk`,
+    transaksi: `${BASE}/transaksi`
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const rupiah = (n) => new Intl.NumberFormat("id-ID", {style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
+  const todayKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  };
+  const clean = (v) => String(v ?? "").trim();
+  const norm = (v) => clean(v).toLocaleLowerCase("id-ID");
+
+  let db = null;
+  let santri = [];
+  let produk = [];
+  let todayTransactions = [];
+  let selectedStudent = null;
+  let selectedProduct = null;
+  let cartItems = [];
+  let activeStudentIndex = -1;
+  let activeProductIndex = -1;
+  let saving = false;
+
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    setStatus(true, "Firebase terhubung");
+    listenMasterData();
+    listenTransactions();
+  } catch (err) {
+    console.error(err);
+    setStatus(false, "Firebase gagal dimulai");
+    showToast("Firebase gagal dimulai. Periksa koneksi dan konfigurasi.");
+  }
+
+  function setStatus(ok, text) {
+    $("statusDot").classList.toggle("online", !!ok);
+    $("statusText").textContent = text;
+  }
+  function showToast(message) {
+    const el = $("toast"); el.textContent = message; el.classList.add("show");
+    clearTimeout(showToast.timer); showToast.timer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  function toList(raw, type) {
+    if (!raw) return [];
+    const arr = Array.isArray(raw) ? raw.map((v,i)=>[String(i),v]) : Object.entries(raw);
+    return arr.map(([id,v]) => {
+      if (typeof v === "string" || typeof v === "number") {
+        return type === "santri" ? {id, nama:String(v)} : {id, nama:String(v), harga:0};
+      }
+      if (!v || typeof v !== "object") return null;
+      const nama = v.nama ?? v.name ?? v.namaSantri ?? v.produk ?? v.namaProduk ?? v.title ?? "";
+      const harga = Number(v.harga ?? v.price ?? v.jual ?? v.hargaJual ?? 0);
+      return {id, nama:clean(nama), harga:Number.isFinite(harga)?harga:0};
+    }).filter(x => x && x.nama);
+  }
+  function listenMasterData() {
+    db.ref(PATH.santri).on("value", snap => {
+      santri = toList(snap.val(), "santri").sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
+      updateWarning();
+    }, err => { console.error(err); setStatus(false,"Tidak bisa membaca data santri"); });
+    db.ref(PATH.produk).on("value", snap => {
+      produk = toList(snap.val(), "produk").filter(p=>p.harga>=0).sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
+      updateWarning();
+    }, err => { console.error(err); setStatus(false,"Tidak bisa membaca data produk"); });
+  }
+  function listenTransactions() {
+    db.ref(PATH.transaksi).limitToLast(150).on("value", snap => {
+      const raw = snap.val() || {};
+      const list = Object.entries(raw).map(([id,v])=>({id,...v})).filter(v=>v && v.tanggal===todayKey()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      todayTransactions = list;
+      renderSummary();
+      setStatus(true,"Firebase terhubung");
+    }, err => { console.error(err); setStatus(false,"Gagal membaca transaksi"); });
+  }
+  function updateWarning() {
+    const messages=[];
+    if (!santri.length) messages.push('Data nama santri belum tersedia. Tambahkan melalui halaman <b>produk.html</b> pada bagian data santri.');
+    if (!produk.length) messages.push('Data produk dan harga belum tersedia. Tambahkan melalui halaman <b>produk.html</b> pada bagian produk.');
+    $("dataWarning").innerHTML = messages.join("<br>");
+    $("dataWarning").classList.toggle("show", messages.length>0);
+  }
+  function showSuggestions(container, list, activeIndex, type) {
+    container.innerHTML = "";
+    if (!list.length) { container.innerHTML='<div class="empty-suggestion">Tidak ditemukan. Coba kata kunci lain.</div>'; container.classList.add("show"); return; }
+    list.slice(0,30).forEach((item,index)=>{
+      const btn=document.createElement("button"); btn.type="button"; btn.className="suggestion"+(index===activeIndex?" active":"");
+      const name=document.createElement("span"); name.className="suggestion-name"; name.textContent=item.nama;
+      const meta=document.createElement("span"); meta.className="suggestion-meta"; meta.textContent=type==="produk"?rupiah(item.harga):"Pilih santri";
+      btn.append(name,meta);
+      btn.addEventListener("mousedown",e=>e.preventDefault());
+      btn.addEventListener("click",()=>type==="santri"?chooseStudent(item):chooseProduct(item));
+      container.appendChild(btn);
+    });
+    container.classList.add("show");
+  }
+  function filterList(list, query) {
+    const q=norm(query); if(!q) return list.slice(0,30);
+    return list.filter(item=>norm(item.nama).includes(q)).sort((a,b)=>{
+      const aa=norm(a.nama),bb=norm(b.nama); return (aa.startsWith(q)?0:1)-(bb.startsWith(q)?0:1) || aa.localeCompare(bb,"id");
+    }).slice(0,30);
+  }
+  function chooseStudent(item) {
+    selectedStudent=item; $("studentInput").value=item.nama;
+    $("studentSuggestions").classList.remove("show");
+    $("studentSelected").textContent="✓ "+item.nama; $("studentSelected").classList.add("show");
+    $("productWrap").style.display="block"; $("productInput").focus(); updateTotal();
+  }
+  function chooseProduct(item) {
+    selectedProduct=item;
+    $("productInput").value=item.nama;
+    $("productSuggestions").classList.remove("show");
+    $("productSelected").textContent="✓ "+item.nama+" · "+rupiah(item.harga)+" — tekan spasi untuk tambah";
+    $("productSelected").classList.add("show");
+    updateTotal();
+    // Fokus tetap di kolom produk agar spasi bisa langsung menambahkan item berikutnya.
+    $("productInput").focus();
+    $("productInput").setSelectionRange($("productInput").value.length,$("productInput").value.length);
+  }
+  function renderCart() {
+    const box=$("cartItems");
+    box.innerHTML="";
+    cartItems.forEach((item,index)=>{
+      const row=document.createElement("div"); row.className="cart-row";
+      const label=document.createElement("span"); label.textContent=`${index+1}. ${item.nama} × ${item.jumlah}`;
+      const price=document.createElement("strong"); price.textContent=rupiah(item.total);
+      row.append(label,price); box.appendChild(row);
+    });
+    if(!cartItems.length && !selectedProduct){const empty=document.createElement("div");empty.className="cart-empty";empty.textContent="Belum ada jajanan yang dipilih.";box.appendChild(empty);}
+  }
+  function addSelectedProduct() {
+    if(!selectedProduct) return false;
+    const qty=Math.max(1,Math.floor(Number($("qtyInput").value)||1));
+    const existing=cartItems.find(x=>x.id===selectedProduct.id);
+    if(existing){existing.jumlah+=qty;existing.total=existing.hargaSatuan*existing.jumlah;}
+    else cartItems.push({id:selectedProduct.id,nama:selectedProduct.nama,hargaSatuan:Number(selectedProduct.harga)||0,jumlah:qty,total:(Number(selectedProduct.harga)||0)*qty});
+    selectedProduct=null;
+    $("productInput").value=""; $("qtyInput").value="1";
+    $("productSelected").textContent=""; $("productSelected").classList.remove("show");
+    $("productSuggestions").classList.remove("show");
+    renderCart(); updateTotal(); $("productInput").focus();
+    return true;
+  }
+  function updateTotal() {
+    const qty=Math.max(1,parseInt($("qtyInput").value,10)||1);
+    const current=selectedProduct?(Number(selectedProduct.harga)||0)*qty:0;
+    const total=cartItems.reduce((sum,item)=>sum+item.total,0)+current;
+    $("totalValue").textContent=rupiah(total);
+    $("saveBtn").disabled=!(selectedStudent && (cartItems.length || selectedProduct)) || saving;
+    renderCart();
+  }
+  function resetEntry(focus=true) {
+    selectedStudent=null; selectedProduct=null; cartItems=[]; activeStudentIndex=-1; activeProductIndex=-1;
+    $("studentInput").value=""; $("productInput").value=""; $("qtyInput").value="1";
+    $("productWrap").style.display="none";
+    $("studentSelected").textContent=""; $("studentSelected").classList.remove("show");
+    $("productSelected").textContent=""; $("productSelected").classList.remove("show");
+    $("studentSuggestions").classList.remove("show"); $("productSuggestions").classList.remove("show");
+    $("totalValue").textContent=rupiah(0); $("saveBtn").disabled=true;
+    renderCart();
+    $("entryNumber").textContent=(todayTransactions.length+1)+".";
+    if(focus) $("studentInput").focus();
+  }
+  async function saveTransaction() {
+    if(saving || !selectedStudent || (!cartItems.length && !selectedProduct)) return;
+    // Jika Enter ditekan saat produk sudah dipilih, masukkan juga produk aktif ke transaksi.
+    if(selectedProduct) addSelectedProduct();
+    if(!cartItems.length) return;
+    if(!selectedStudent.id || cartItems.some(x=>!x.id)){showToast("Data santri atau produk tidak valid.");return;}
+    saving=true; $("saveBtn").disabled=true; $("saveBtn").textContent="Menyimpan...";
+    const now=Date.now();
+    const total=cartItems.reduce((sum,item)=>sum+item.total,0);
+    const record={
+      santriId:selectedStudent.id, santriNama:selectedStudent.nama,
+      items:cartItems.map(item=>({...item})),
+      // Kolom ringkas tetap disediakan agar kompatibel dengan laporan sederhana.
+      produkNama:cartItems.map(item=>item.nama).join(", "),
+      jumlah:cartItems.reduce((sum,item)=>sum+item.jumlah,0), total,
+      tanggal:todayKey(), createdAt:now,
+      waktu:new Date(now).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"})
+    };
+    try {
+      await db.ref(PATH.transaksi).push(record);
+      showToast("Tersimpan: "+record.santriNama+" · "+cartItems.length+" jenis jajan · "+rupiah(total));
+      resetEntry(true);
+    } catch(err) {
+      console.error(err); showToast("Gagal menyimpan: "+(err.message||"periksa izin Firebase"));
+    } finally {
+      saving=false; $("saveBtn").innerHTML='Simpan transaksi <span aria-hidden="true">↵</span>'; updateTotal();
+    }
+  }
+
+  async function deleteOneTransaction(transaction) {
+    if (!transaction || !transaction.id) return;
+    const label = transaction.santriNama || "transaksi ini";
+    if (!confirm(`Hapus transaksi ${label} sebesar ${rupiah(transaction.total)}?\nTindakan ini tidak bisa dibatalkan.`)) return;
+    try {
+      await db.ref(`${PATH.transaksi}/${transaction.id}`).remove();
+      showToast("Transaksi " + label + " berhasil dihapus.");
+    } catch (err) {
+      console.error(err);
+      showToast("Gagal menghapus transaksi. Periksa izin Firebase.");
+    }
+  }
+
+  async function deleteAllTransactions() {
+    if (!todayTransactions.length) {
+      // Tombol ini menghapus seluruh node transaksi, termasuk data tanggal lain.
+      if (!confirm("Tidak ada transaksi hari ini. Tetap periksa dan hapus SELURUH data transaksi di Firebase?")) return;
+    } else {
+      if (!confirm(`PERINGATAN: Hapus SELURUH data transaksi di Firebase, termasuk transaksi hari-hari sebelumnya?\nData yang dihapus tidak dapat dipulihkan.`)) return;
+    }
+    const confirmation = prompt('Untuk menghapus seluruh transaksi, ketik HAPUS SEMUA:');
+    if (confirmation !== "HAPUS SEMUA") {
+      if (confirmation !== null) showToast("Penghapusan dibatalkan. Teks konfirmasi tidak cocok.");
+      return;
+    }
+    try {
+      await db.ref(PATH.transaksi).remove();
+      showToast("Seluruh transaksi berhasil dihapus.");
+      resetEntry(true);
+    } catch (err) {
+      console.error(err);
+      showToast("Gagal menghapus semua transaksi. Periksa izin Firebase.");
+    }
+  }
+
+  function renderSummary() {
+    const total=todayTransactions.reduce((sum,t)=>sum+(Number(t.total)||0),0);
+    $("todayCount").textContent=todayTransactions.length;
+    $("todayTotal").textContent=rupiah(total);
+    $("historyCount").textContent=todayTransactions.length+" data";
+    $("entryNumber").textContent=(todayTransactions.length+1)+".";
+    const list=$("historyList"); list.innerHTML="";
+    if(!todayTransactions.length){list.innerHTML='<div class="history-empty">Belum ada transaksi hari ini.<br>Transaksi yang disimpan akan muncul di sini.</div>';return;}
+    todayTransactions.slice(0,12).forEach(t=>{
+      const row=document.createElement("div");row.className="history-item";
+      const main=document.createElement("div");main.className="history-main";
+      const name=document.createElement("div");name.className="history-name";name.textContent=t.santriNama||"Santri";
+      const detail=document.createElement("div");detail.className="history-detail";detail.textContent=`${Array.isArray(t.items)?t.items.map(i=>`${i.nama} × ${i.jumlah}`).join("; "):(t.produkNama||"Produk")+" × "+(t.jumlah||1)} · ${t.waktu||""}`;
+      const actions=document.createElement("div");actions.className="history-actions";
+      const price=document.createElement("div");price.className="history-price";price.textContent=rupiah(t.total);
+      const del=document.createElement("button");del.type="button";del.className="delete-one";del.textContent="Hapus";
+      del.title="Hapus transaksi milik "+(t.santriNama||"santri");
+      del.addEventListener("click",()=>deleteOneTransaction(t));
+      actions.append(price,del);
+      main.append(name,detail);row.append(main,actions);list.appendChild(row);
+    });
+  }
+
+  $("studentInput").addEventListener("input",()=>{
+    selectedStudent=null; selectedProduct=null; $("productWrap").style.display="none"; $("studentSelected").classList.remove("show"); updateTotal();
+    const matches=filterList(santri,$("studentInput").value); activeStudentIndex=-1; showSuggestions($("studentSuggestions"),matches,activeStudentIndex,"santri");
+  });
+  $("studentInput").addEventListener("keydown",e=>{
+    const matches=filterList(santri,$("studentInput").value);
+    if(e.key==="ArrowDown"&&matches.length){e.preventDefault();activeStudentIndex=Math.min(activeStudentIndex+1,matches.length-1);showSuggestions($("studentSuggestions"),matches,activeStudentIndex,"santri");}
+    else if(e.key==="ArrowUp"&&matches.length){e.preventDefault();activeStudentIndex=Math.max(activeStudentIndex-1,0);showSuggestions($("studentSuggestions"),matches,activeStudentIndex,"santri");}
+    else if(e.key==="Enter"){e.preventDefault();if(activeStudentIndex>=0&&matches[activeStudentIndex])chooseStudent(matches[activeStudentIndex]);else{const exact=santri.find(s=>norm(s.nama)===norm($("studentInput").value));if(exact)chooseStudent(exact);else if(matches.length===1)chooseStudent(matches[0]);}}
+    else if(e.key===" " ){const exact=santri.find(s=>norm(s.nama)===norm($("studentInput").value));if(exact){e.preventDefault();chooseStudent(exact);}}
+    else if(e.key==="Escape")$("studentSuggestions").classList.remove("show");
+  });
+  $("productInput").addEventListener("input",()=>{
+    selectedProduct=null;$("productSelected").classList.remove("show");updateTotal();
+    const matches=filterList(produk,$("productInput").value);activeProductIndex=-1;showSuggestions($("productSuggestions"),matches,activeProductIndex,"produk");
+  });
+  $("productInput").addEventListener("keydown",e=>{
+    const matches=filterList(produk,$("productInput").value);
+    if(e.key==="ArrowDown"&&matches.length){e.preventDefault();activeProductIndex=Math.min(activeProductIndex+1,matches.length-1);showSuggestions($("productSuggestions"),matches,activeProductIndex,"produk");}
+    else if(e.key==="ArrowUp"&&matches.length){e.preventDefault();activeProductIndex=Math.max(activeProductIndex-1,0);showSuggestions($("productSuggestions"),matches,activeProductIndex,"produk");}
+    else if(e.key===" "){if(selectedProduct){e.preventDefault();addSelectedProduct();}}
+    else if(e.key==="Enter"){e.preventDefault();if(selectedProduct){saveTransaction();}else if(activeProductIndex>=0&&matches[activeProductIndex])chooseProduct(matches[activeProductIndex]);else{const exact=produk.find(p=>norm(p.nama)===norm($("productInput").value));if(exact)chooseProduct(exact);else if(matches.length===1)chooseProduct(matches[0]);else if(cartItems.length)saveTransaction();}}
+    else if(e.key==="Escape")$("productSuggestions").classList.remove("show");
+  });
+  $("qtyInput").addEventListener("input",updateTotal);
+  $("qtyInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveTransaction();}else if(e.key===" "){e.preventDefault();addSelectedProduct();}});
+  $("saveBtn").addEventListener("click",saveTransaction);
+  $("resetBtn").addEventListener("click",()=>resetEntry(true));
+  $("deleteAllBtn").addEventListener("click",deleteAllTransactions);
+  document.addEventListener("click",e=>{
+    if(!$("studentWrap").contains(e.target))$("studentSuggestions").classList.remove("show");
+    if(!$("productWrap").contains(e.target))$("productSuggestions").classList.remove("show");
+  });
+  const now=new Date(); $("todayLabel").textContent=now.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  resetEntry(false);
+})();
 </script>
-
 </body>
 </html>
