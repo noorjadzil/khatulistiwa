@@ -127,7 +127,7 @@
       if (!v || typeof v !== "object") return null;
       const nama = v.nama ?? v.name ?? v.namaSantri ?? v.produk ?? v.namaProduk ?? v.title ?? "";
       const harga = Number(v.harga ?? v.price ?? v.jual ?? v.hargaJual ?? 0);
-      return {id, nama:clean(nama), harga:Number.isFinite(harga)?harga:0};
+      return {id, nama:clean(nama), harga:Number.isFinite(harga)?harga:0, aktif:v.aktif!==false};
     }).filter(x => x && x.nama);
   }
   function listenMasterData() {
@@ -136,7 +136,7 @@
       updateWarning();
     }, err => { console.error(err); setStatus(false,"Tidak bisa membaca data santri"); });
     db.ref(PATH.produk).on("value", snap => {
-      produk = toList(snap.val(), "produk").filter(p=>p.harga>=0).sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
+      produk = toList(snap.val(), "produk").filter(p=>p.harga>=0 && p.aktif!==false).sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
       updateWarning();
     }, err => { console.error(err); setStatus(false,"Tidak bisa membaca data produk"); });
   }
