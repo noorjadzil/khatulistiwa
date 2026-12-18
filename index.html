@@ -294,7 +294,21 @@
     else if(e.key===" " ){const exact=santri.find(s=>norm(s.nama)===norm($("studentInput").value));if(exact){e.preventDefault();chooseStudent(exact);}}
     else if(e.key==="Escape")$("studentSuggestions").classList.remove("show");
   });
+  // Keyboard HP sering mengirim spasi lewat beforeinput/input, bukan keydown.
+  // Tangkap sebelum spasi masuk ke teks agar produk terpilih langsung ditambahkan.
+  $("productInput").addEventListener("beforeinput",e=>{
+    if(selectedProduct && e.inputType==="insertText" && /\\s/.test(e.data || "")){
+      e.preventDefault();
+      addSelectedProduct();
+    }
+  });
+
   $("productInput").addEventListener("input",()=>{
+    // Fallback untuk keyboard/browser HP yang tidak mendukung beforeinput dengan baik.
+    if(selectedProduct && /\\s$/.test($("productInput").value)){
+      addSelectedProduct();
+      return;
+    }
     selectedProduct=null;$("productSelected").classList.remove("show");updateTotal();
     const matches=filterList(produk,$("productInput").value);activeProductIndex=-1;showSuggestions($("productSuggestions"),matches,activeProductIndex,"produk");
   });
