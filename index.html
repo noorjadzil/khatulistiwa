@@ -110,6 +110,7 @@
   let cartItems = [];
   // Pilihan dengan tanda koma dianggap alternatif untuk satu jenis jajan.
   let pendingAlternatives = [];
+  let awaitingAlternative = false;
   let activeStudentIndex = -1;
   let activeProductIndex = -1;
   let saving = false;
@@ -220,16 +221,31 @@
     $("productWrap").style.display="block"; $("productInput").focus(); updateTotal();
   }
   function chooseProduct(item) {
-    selectedProduct=item;
-    $("productInput").value=item.nama;
     $("productSuggestions").classList.remove("show");
-    const altCount=pendingAlternatives.length+1;
-    $("productSelected").textContent="✓ "+item.nama+" · "+rupiah(item.harga)+(pendingAlternatives.length?" — alternatif "+altCount+"/3":" — tekan Enter/spasi untuk tambah, koma (,) untuk alternatif");
-    $("productSelected").classList.add("show");
-    updateTotal();
-    // Fokus tetap di kolom produk agar spasi bisa langsung menambahkan item berikutnya.
+    // Hanya pilihan yang secara eksplisit didahului koma yang menjadi alternatif.
+    if(awaitingAlternative){
+      if(!pendingAlternatives.some(x=>x.id===item.id)){
+        pendingAlternatives.push({id:item.id,nama:item.nama,hargaSatuan:Number(item.harga)||0});
+      }
+      awaitingAlternative=false;
+      selectedProduct=null;
+      $("productInput").value="";
+      if(pendingAlternatives.length>=3){
+        finalizePendingAlternatives();
+      } else {
+        $("productSelected").textContent="✓ Kelompok alternatif: "+pendingAlternatives.map(x=>x.nama).join(", ")+" — tekan koma jika ingin menambah alternatif";
+        $("productSelected").classList.add("show");
+        updateTotal();
+      }
+    } else {
+      // Jika ada kelompok 2 pilihan yang tidak dilanjutkan dengan koma,
+      // tutup kelompok itu. Produk yang baru dipilih menjadi item berikutnya.
+      if(pendingAlternatives.length) finalizePendingAlternatives();
+      selectedProduct=item;
+      $("productInput").value=item.nama;
+      addSelectedProduct();
+    }
     $("productInput").focus();
-    $("productInput").setSelectionRange($("productInput").value.length,$("productInput").value.length);
   }
   function renderCart() {
     const box=$("cartItems");
@@ -271,43 +287,79 @@
     const choices=[...pendingAlternatives, {id:selectedProduct.id,nama:selectedProduct.nama,hargaSatuan:Number(selectedProduct.harga)||0}];
     const unique=choices.filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);
     const highest=Math.max(...unique.map(x=>x.hargaSatuan));
-    cartItems.push({
-      id:unique[0].id, nama:unique.map(x=>x.nama).join(", "),
-      pilihan:unique, hargaSatuan:highest, jumlah:qty, total:highest*qty
-    });
+    // Jajan tunggal yang sama digabungkan menjadi satu baris dan jumlahnya
+    // ditambah. Kelompok alternatif tidak digabung dengan jajan tunggal.
+    if(unique.length===1){
+      const existing=cartItems.find(x=>{
+        const choices=x.pilihan||[{id:x.id,nama:x.nama,hargaSatuan:x.hargaSatuan}];
+        return choices.length===1 && String(choices[0].id)===String(unique[0].id);
+      });
+      if(existing){
+        existing.jumlah=(Number(existing.jumlah)||0)+qty;
+        existing.total=(Number(existing.hargaSatuan)||0)*existing.jumlah;
+      }else{
+        cartItems.push({
+          id:unique[0].id, nama:unique[0].nama,
+          pilihan:unique, hargaSatuan:highest, jumlah:qty, total:highest*qty
+        });
+      }
+    }else{
+      cartItems.push({
+        id:unique[0].id, nama:unique.map(x=>x.nama).join(", "),
+        pilihan:unique, hargaSatuan:highest, jumlah:qty, total:highest*qty
+      });
+    }
     pendingAlternatives=[];
+    awaitingAlternative=false;
     clearProductSelection();
     currentQty=1; renderQty();
     renderCart(); updateTotal(); $("productInput").focus();
     return true;
   }
   function addAlternativeMarker() {
-    if(!selectedProduct) return false;
-    const activeProduct=produk.find(p=>p.id===selectedProduct.id && p.aktif!==false);
-    if(!activeProduct) return false;
-    if(pendingAlternatives.length>=2){
-      showToast("Maksimal 3 pilihan dalam satu kelompok.");
+    // Koma adalah penanda eksplisit: hanya jajan yang dipilih setelah koma
+    // yang ditambahkan ke kelompok alternatif.
+    if(!pendingAlternatives.length){
+      if(!cartItems.length) return false;
+      const last=cartItems.pop();
+      pendingAlternatives=(last.pilihan||[{id:last.id,nama:last.nama,hargaSatuan:last.hargaSatuan}]).map(x=>({...x}));
+      renderCart(); updateTotal();
+    }
+    if(pendingAlternatives.length>=3){
+      finalizePendingAlternatives();
+      showToast("Maksimal 3 pilihan. Jajan berikutnya menjadi item baru.");
       return false;
     }
-    if(!pendingAlternatives.some(x=>x.id===activeProduct.id)){
-      pendingAlternatives.push({id:activeProduct.id,nama:activeProduct.nama,hargaSatuan:Number(activeProduct.harga)||0});
-    }
-    clearProductSelection();
-    $("productSelected").textContent="Pilihan alternatif: "+pendingAlternatives.map(x=>x.nama).join(", ")+" — pilih jajan berikutnya";
+    awaitingAlternative=true;
+    selectedProduct=null;
+    $("productInput").value="";
+    $("productSelected").textContent="Alternatif: "+pendingAlternatives.map(x=>x.nama).join(", ")+" — ketik dan pilih alternatif berikutnya";
     $("productSelected").classList.add("show");
     $("productInput").focus();
     return true;
   }
+  function finalizePendingAlternatives(){
+    if(!pendingAlternatives.length) return;
+    const choices=pendingAlternatives.slice();
+    const highest=Math.max(...choices.map(x=>Number(x.hargaSatuan)||0));
+    const qty=Math.max(1,Math.floor(currentQty||1));
+    cartItems.push({id:choices[0].id,nama:choices.map(x=>x.nama).join(", "),pilihan:choices,hargaSatuan:highest,jumlah:qty,total:highest*qty});
+    pendingAlternatives=[];
+    awaitingAlternative=false;
+    $("productSelected").textContent=""; $("productSelected").classList.remove("show");
+    renderCart(); updateTotal();
+  }
   function updateTotal() {
     const qty=Math.max(1,Math.floor(currentQty||1));
     const current=selectedProduct?(Number(selectedProduct.harga)||0)*qty:0;
-    const total=cartItems.reduce((sum,item)=>sum+item.total,0)+current;
+    const pendingTotal=pendingAlternatives.length?Math.max(...pendingAlternatives.map(x=>Number(x.hargaSatuan)||0))*qty:0;
+    const total=cartItems.reduce((sum,item)=>sum+item.total,0)+current+pendingTotal;
     $("totalValue").textContent=rupiah(total);
-    $("saveBtn").disabled=!(selectedStudent && (cartItems.length || selectedProduct)) || saving;
+    $("saveBtn").disabled=!(selectedStudent && (cartItems.length || selectedProduct || pendingAlternatives.length)) || saving;
     renderCart();
   }
   function resetEntry(focus=true) {
-    selectedStudent=null; selectedProduct=null; cartItems=[]; pendingAlternatives=[]; activeStudentIndex=-1; activeProductIndex=-1;
+    selectedStudent=null; selectedProduct=null; cartItems=[]; pendingAlternatives=[]; awaitingAlternative=false; activeStudentIndex=-1; activeProductIndex=-1;
     $("studentInput").value=""; $("productInput").value=""; currentQty=1; renderQty();
     $("productWrap").style.display="none";
     $("studentSelected").textContent=""; $("studentSelected").classList.remove("show");
@@ -319,9 +371,10 @@
     if(focus) $("studentInput").focus();
   }
   async function saveTransaction() {
-    if(saving || !selectedStudent || pendingAlternatives.length || (!cartItems.length && !selectedProduct)) { if(pendingAlternatives.length) showToast("Pilih jajan setelah tanda koma (,) atau batalkan pilihan alternatif terlebih dahulu."); return; }
-    // Jika Enter ditekan saat produk sudah dipilih, masukkan juga produk aktif ke transaksi.
+    if(saving || !selectedStudent) return;
     if(selectedProduct) addSelectedProduct();
+    if(pendingAlternatives.length) finalizePendingAlternatives();
+    if(!cartItems.length) return;
     if(!cartItems.length) return;
     if(!selectedStudent.id || cartItems.some(x=>!x.id)){showToast("Data santri atau produk tidak valid.");return;}
     saving=true; $("saveBtn").disabled=true; $("saveBtn").textContent="Menyimpan...";
@@ -490,7 +543,7 @@
   // Keyboard HP sering mengirim spasi lewat beforeinput/input, bukan keydown.
   // Tangkap sebelum spasi masuk ke teks agar produk terpilih langsung ditambahkan.
   $("productInput").addEventListener("beforeinput",e=>{
-    if(selectedProduct && e.inputType==="insertText" && e.data===","){
+    if(e.inputType==="insertText" && e.data===","){
       e.preventDefault(); addAlternativeMarker(); return;
     }
     if(selectedProduct && e.inputType==="insertText" && /\\s/.test(e.data || "")){
@@ -500,7 +553,7 @@
 
   $("productInput").addEventListener("input",()=>{
     // Fallback untuk keyboard/browser HP yang tidak mendukung beforeinput dengan baik.
-    if(selectedProduct && $("productInput").value.endsWith(",")){
+    if($("productInput").value.endsWith(",")){
       $("productInput").value=$("productInput").value.slice(0,-1);
       addAlternativeMarker();
       return;
@@ -511,7 +564,7 @@
     }
     selectedProduct=null;
     if(pendingAlternatives.length){
-      $("productSelected").textContent="Pilihan alternatif: "+pendingAlternatives.map(x=>x.nama).join(", ")+" — pilih jajan berikutnya (maks. 3)";
+      $("productSelected").textContent="Kelompok alternatif: "+pendingAlternatives.map(x=>x.nama).join(", ")+(awaitingAlternative?" — pilih alternatif setelah koma":" — tekan koma jika ingin menambah alternatif");
       $("productSelected").classList.add("show");
     } else $("productSelected").classList.remove("show");
     updateTotal();
@@ -525,7 +578,7 @@
     }else if(e.key==="ArrowUp"&&matches.length){
       e.preventDefault();activeProductIndex=Math.max(activeProductIndex-1,0);
       showSuggestions($("productSuggestions"),matches,activeProductIndex,"produk");
-    }else if(e.key==="," && selectedProduct){
+    }else if(e.key===","){
       e.preventDefault(); addAlternativeMarker();
     }else if(e.key==="Enter"){
       e.preventDefault();
