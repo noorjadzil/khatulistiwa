@@ -108,7 +108,7 @@
   let selectedStudent = null;
   let selectedProduct = null;
   let cartItems = [];
-  // Pilihan dengan tanda / dianggap alternatif untuk satu jenis jajan.
+  // Pilihan dengan tanda koma dianggap alternatif untuk satu jenis jajan.
   let pendingAlternatives = [];
   let activeStudentIndex = -1;
   let activeProductIndex = -1;
@@ -224,7 +224,7 @@
     $("productInput").value=item.nama;
     $("productSuggestions").classList.remove("show");
     const altCount=pendingAlternatives.length+1;
-    $("productSelected").textContent="✓ "+item.nama+" · "+rupiah(item.harga)+(pendingAlternatives.length?" — alternatif "+altCount+"/3":" — tekan Enter/spasi untuk tambah, / untuk alternatif");
+    $("productSelected").textContent="✓ "+item.nama+" · "+rupiah(item.harga)+(pendingAlternatives.length?" — alternatif "+altCount+"/3":" — tekan Enter/spasi untuk tambah, koma (,) untuk alternatif");
     $("productSelected").classList.add("show");
     updateTotal();
     // Fokus tetap di kolom produk agar spasi bisa langsung menambahkan item berikutnya.
@@ -236,7 +236,7 @@
     box.innerHTML="";
     cartItems.forEach((item,index)=>{
       const row=document.createElement("div"); row.className="cart-row";
-      const label=document.createElement("span"); label.textContent=`${index+1}. ${(item.pilihan||[{nama:item.nama}]).map(x=>x.nama).join(" / ")} × ${item.jumlah}`;
+      const label=document.createElement("span"); label.textContent=`${index+1}. ${(item.pilihan||[{nama:item.nama}]).map(x=>x.nama).join(", ")} × ${item.jumlah}`;
       const price=document.createElement("strong"); price.textContent=rupiah(item.total);
       row.append(label,price); box.appendChild(row);
     });
@@ -272,7 +272,7 @@
     const unique=choices.filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i);
     const highest=Math.max(...unique.map(x=>x.hargaSatuan));
     cartItems.push({
-      id:unique[0].id, nama:unique.map(x=>x.nama).join(" / "),
+      id:unique[0].id, nama:unique.map(x=>x.nama).join(", "),
       pilihan:unique, hargaSatuan:highest, jumlah:qty, total:highest*qty
     });
     pendingAlternatives=[];
@@ -293,7 +293,7 @@
       pendingAlternatives.push({id:activeProduct.id,nama:activeProduct.nama,hargaSatuan:Number(activeProduct.harga)||0});
     }
     clearProductSelection();
-    $("productSelected").textContent="Pilihan alternatif: "+pendingAlternatives.map(x=>x.nama).join(" / ")+" — pilih jajan berikutnya";
+    $("productSelected").textContent="Pilihan alternatif: "+pendingAlternatives.map(x=>x.nama).join(", ")+" — pilih jajan berikutnya";
     $("productSelected").classList.add("show");
     $("productInput").focus();
     return true;
@@ -319,7 +319,7 @@
     if(focus) $("studentInput").focus();
   }
   async function saveTransaction() {
-    if(saving || !selectedStudent || pendingAlternatives.length || (!cartItems.length && !selectedProduct)) { if(pendingAlternatives.length) showToast("Pilih jajan setelah tanda / atau batalkan pilihan alternatif terlebih dahulu."); return; }
+    if(saving || !selectedStudent || pendingAlternatives.length || (!cartItems.length && !selectedProduct)) { if(pendingAlternatives.length) showToast("Pilih jajan setelah tanda koma (,) atau batalkan pilihan alternatif terlebih dahulu."); return; }
     // Jika Enter ditekan saat produk sudah dipilih, masukkan juga produk aktif ke transaksi.
     if(selectedProduct) addSelectedProduct();
     if(!cartItems.length) return;
@@ -406,7 +406,7 @@
       item.total=item.hargaSatuan*(Number(item.jumlah)||1);
       delete item.pilihan;
     } else {
-      item.nama=item.pilihan.map(x=>x.nama).join(" / ");
+      item.nama=item.pilihan.map(x=>x.nama).join(", ");
       item.id=item.pilihan[0].id;
       item.hargaSatuan=Math.max(...item.pilihan.map(x=>Number(x.hargaSatuan)||0));
       item.total=item.hargaSatuan*(Number(item.jumlah)||1);
@@ -448,7 +448,7 @@
         const chip=document.createElement("span");
         chip.className="history-product-chip";
         const names=(item.pilihan||[]).map(x=>x.nama);
-        chip.textContent=`${names.length?names.join(" / "):(item.nama||"Produk")} ${item.jumlah||1}`;
+        chip.textContent=`${names.length?names.join(", "):(item.nama||"Produk")} ${item.jumlah||1}`;
         detail.appendChild(chip);
       });
       const price=document.createElement("div");price.className="history-price";price.textContent=rupiah(t.total);
@@ -490,7 +490,7 @@
   // Keyboard HP sering mengirim spasi lewat beforeinput/input, bukan keydown.
   // Tangkap sebelum spasi masuk ke teks agar produk terpilih langsung ditambahkan.
   $("productInput").addEventListener("beforeinput",e=>{
-    if(selectedProduct && e.inputType==="insertText" && e.data==="/"){
+    if(selectedProduct && e.inputType==="insertText" && e.data===","){
       e.preventDefault(); addAlternativeMarker(); return;
     }
     if(selectedProduct && e.inputType==="insertText" && /\\s/.test(e.data || "")){
@@ -500,13 +500,18 @@
 
   $("productInput").addEventListener("input",()=>{
     // Fallback untuk keyboard/browser HP yang tidak mendukung beforeinput dengan baik.
+    if(selectedProduct && $("productInput").value.endsWith(",")){
+      $("productInput").value=$("productInput").value.slice(0,-1);
+      addAlternativeMarker();
+      return;
+    }
     if(selectedProduct && /\\s$/.test($("productInput").value)){
       addSelectedProduct();
       return;
     }
     selectedProduct=null;
     if(pendingAlternatives.length){
-      $("productSelected").textContent="Pilihan alternatif: "+pendingAlternatives.map(x=>x.nama).join(" / ")+" — pilih jajan berikutnya (maks. 3)";
+      $("productSelected").textContent="Pilihan alternatif: "+pendingAlternatives.map(x=>x.nama).join(", ")+" — pilih jajan berikutnya (maks. 3)";
       $("productSelected").classList.add("show");
     } else $("productSelected").classList.remove("show");
     updateTotal();
@@ -520,7 +525,7 @@
     }else if(e.key==="ArrowUp"&&matches.length){
       e.preventDefault();activeProductIndex=Math.max(activeProductIndex-1,0);
       showSuggestions($("productSuggestions"),matches,activeProductIndex,"produk");
-    }else if(e.key==="/" && selectedProduct){
+    }else if(e.key==="," && selectedProduct){
       e.preventDefault(); addAlternativeMarker();
     }else if(e.key==="Enter"){
       e.preventDefault();
