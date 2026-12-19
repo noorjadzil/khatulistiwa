@@ -61,6 +61,7 @@
       </section>
 
       <aside class="side">
+        <section class="panel stats"><h3>Jumlah Transaksi Hari Ini</h3><div class="stat-grid"><div class="stat"><span>Transaksi tersimpan</span><strong id="todayCount">0</strong></div></div></section>
         <section class="panel history"><div class="history-head"><h3>Transaksi terbaru</h3><span class="count" id="historyCount">0 data</span></div><div class="history-list" id="historyList"><div class="history-empty">Belum ada transaksi hari ini.</div></div></section>
       </aside>
     </main>
@@ -125,8 +126,12 @@
   }
 
   function setStatus(ok, text) {
-    $("statusDot").classList.toggle("online", !!ok);
-    $("statusText").textContent = text;
+    // Indikator status memang disembunyikan dari tampilan.
+    // Jangan hentikan inisialisasi Firebase jika elemen status tidak tersedia.
+    const dot = $("statusDot");
+    const label = $("statusText");
+    if (dot) dot.classList.toggle("online", !!ok);
+    if (label) label.textContent = text;
   }
   function showToast(message) {
     const el = $("toast"); el.textContent = message; el.classList.add("show");
@@ -323,9 +328,7 @@
 
   function renderSummary() {
     renderAllJajan();
-    const total=todayTransactions.reduce((sum,t)=>sum+(Number(t.total)||0),0);
     $("todayCount").textContent=todayTransactions.length;
-    $("todayTotal").textContent=rupiah(total);
     $("historyCount").textContent=todayTransactions.length+" data";
     $("entryNumber").textContent=(todayTransactions.length+1)+".";
     const list=$("historyList"); list.innerHTML="";
