@@ -147,7 +147,9 @@
       if (!v || typeof v !== "object") return null;
       const nama = v.nama ?? v.name ?? v.namaSantri ?? v.produk ?? v.namaProduk ?? v.title ?? "";
       const harga = Number(v.harga ?? v.price ?? v.jual ?? v.hargaJual ?? 0);
-      return {id, nama:clean(nama), harga:Number.isFinite(harga)?harga:0};
+      // Status aktif dibaca dari field yang sama dengan halaman produk.html.
+      // Produk lama tanpa field "aktif" tetap dianggap aktif.
+      return {id, nama:clean(nama), harga:Number.isFinite(harga)?harga:0, aktif:v.aktif!==false};
     }).filter(x => x && x.nama);
   }
   function listenMasterData() {
@@ -156,7 +158,19 @@
       updateWarning();
     }, err => { console.error(err); setStatus(false,"Tidak bisa membaca data santri"); });
     db.ref(PATH.produk).on("value", snap => {
-      produk = toList(snap.val(), "produk").filter(p=>p.harga>=0).sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
+      // Hanya produk aktif yang boleh masuk ke daftar pilihan transaksi.
+      produk = toList(snap.val(), "produk")
+        .filter(p=>p.aktif!==false && p.harga>=0)
+        .sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
+      // Jika produk yang sedang dipilih dinonaktifkan dari halaman produk,
+      // batalkan pilihan itu dan segarkan saran tanpa mengganggu item keranjang.
+      if(selectedProduct && !produk.some(p=>p.id===selectedProduct.id)){
+        selectedProduct=null;
+        $("productInput").value="";
+        $("productSelected").textContent="";
+        $("productSelected").classList.remove("show");
+        updateTotal();
+      }
       updateWarning();
     }, err => { console.error(err); setStatus(false,"Tidak bisa membaca data produk"); });
   }
@@ -234,6 +248,18 @@
   }
   function addSelectedProduct() {
     if(!selectedProduct) return false;
+    // Validasi ulang terhadap data Firebase terbaru sebelum dimasukkan ke transaksi.
+    const activeProduct=produk.find(p=>p.id===selectedProduct.id && p.aktif!==false);
+    if(!activeProduct){
+      selectedProduct=null;
+      $("productInput").value="";
+      $("productSelected").textContent="";
+      $("productSelected").classList.remove("show");
+      showToast("Produk ini sudah nonaktif. Silakan pilih jajan yang aktif.");
+      updateTotal();
+      return false;
+    }
+    selectedProduct=activeProduct;
     const qty=Math.max(1,Math.floor(currentQty||1));
     const existing=cartItems.find(x=>x.id===selectedProduct.id);
     if(existing){existing.jumlah+=qty;existing.total=existing.hargaSatuan*existing.jumlah;}
