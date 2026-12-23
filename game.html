@@ -109,11 +109,16 @@
     if(!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
 
-    // Satu ucapan utuh agar huruf target tidak hilang di antara dua audio.
-    // Tanda titik memberi jeda alami sekitar setengah detik.
-    const msg = new SpeechSynthesisUtterance(`Carilah huruf. ${letters[level]}`);
+    // Khusus huruf E, gunakan pengaturan suara dari contoh pengguna:
+    // teks E, bahasa Indonesia, rate 0.75, pitch 1.
+    // Tetap satu utterance agar suara huruf target tidak terputus/hilang.
+    const isLetterE = letters[level] === 'E';
+    const msg = new SpeechSynthesisUtterance(
+      isLetterE ? 'Carilah huruf. E' : `Carilah huruf. ${letters[level]}`
+    );
     msg.lang = 'id-ID';
-    msg.rate = 0.85;
+    msg.rate = isLetterE ? 0.75 : 0.85;
+    msg.pitch = 1;
     window.speechSynthesis.speak(msg);
   }
 
