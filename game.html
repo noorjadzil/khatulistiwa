@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7fb">
+<title>Belajar Mengeja – Level 1 & 2</title>
+<style>
+:root{--ink:#1e2c43;--blue:#315fc4;--blue2:#eaf1ff;--green:#16845f;--red:#c34d48;--gold:#f4bd45}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,system-ui,sans-serif;color:var(--ink);-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;background:linear-gradient(135deg,#eaf2ff,#fff8e9);padding:12px}
+.app{width:min(1200px,100%);min-height:calc(100vh - 24px);min-height:calc(100dvh - 24px);margin:auto;background:#fff;border-radius:26px;padding:clamp(18px,3vw,36px);box-shadow:0 12px 40px #273e661c;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.brand{font-size:clamp(20px,2.6vw,30px);font-weight:900;color:#344e79}
+.stats{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:#edf3ff;border-radius:999px;padding:10px 15px;font-size:clamp(14px,1.8vw,19px);font-weight:800;white-space:nowrap}
+.progress{height:12px;border-radius:99px;background:#edf0f5;overflow:hidden;margin-bottom:18px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#5488ed,#50bd9a);transition:width .25s}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+h1{font-size:clamp(28px,4vw,44px);margin:4px 0 8px}
+.sub{font-size:clamp(16px,2vw,22px);color:#71809a;margin:0 0 20px}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:900px;width:100%;margin:12px auto}
+.level-card{border:3px solid #e1e9f7;background:#f7f9ff;border-radius:22px;padding:24px 15px;cursor:pointer;min-height:180px;color:var(--ink);font-size:clamp(20px,2.5vw,28px);font-weight:900;box-shadow:0 6px 0 #e4eaf4}
+.level-card span{display:block;font-size:clamp(15px,1.8vw,20px);font-weight:700;color:#6d7d98;margin-top:12px}
+.level-card:active,.choice:active,.btn:active{transform:translateY(3px)}
+.meta{font-size:clamp(15px,1.8vw,20px);font-weight:800;color:#77859c;margin:4px 0 12px}
+.challenge{width:100%;max-width:1000px;margin:0 auto 20px;padding:clamp(22px,4vh,38px) 12px;background:linear-gradient(135deg,#f0f5ff,#fff9ed);border:2px dashed #cbd9f1;border-radius:24px}
+.prompt{font-size:clamp(15px,1.8vw,20px);font-weight:800;color:#73829a;margin-bottom:18px}
+.pieces{display:flex;justify-content:center;align-items:center;gap:clamp(9px,2vw,20px);flex-wrap:wrap}
+.piece{min-width:clamp(90px,12vw,150px);padding:15px 17px;background:#fff;border:2px solid #dce6fb;border-radius:18px;color:var(--blue);font-size:clamp(38px,6vw,68px);font-weight:950;box-shadow:0 6px 0 #dce5f7}
+.plus{font-size:clamp(30px,4vw,46px);font-weight:900;color:#9aa7bb}
+.question{font-size:clamp(18px,2vw,23px);font-weight:800;margin:0 0 14px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,18px);width:100%;max-width:1000px;margin:0 auto}
+.choice{min-height:clamp(85px,15vh,140px);border:0;border-radius:20px;background:#edf3ff;color:#304b78;font-size:clamp(29px,5vw,54px);font-weight:950;box-shadow:0 7px 0 #dce5f7;cursor:pointer;touch-action:manipulation}
+.choice.correct{background:#ddf7eb;color:#137c59;box-shadow:0 6px 0 #bce8d4}
+.choice.wrong{background:#ffe7e5;color:#b94440;box-shadow:0 6px 0 #f4c9c5}
+.feedback{min-height:42px;margin:18px 0 5px;font-size:clamp(18px,2.3vw,25px);font-weight:900}
+.good{color:var(--green)}.bad{color:var(--red)}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.btn{border:0;border-radius:15px;padding:14px 24px;min-height:56px;background:#edf2fb;color:#4b5f7e;font-size:clamp(16px,1.9vw,20px);font-weight:850;cursor:pointer;touch-action:manipulation}
+.btn.primary{background:var(--blue);color:#fff;box-shadow:0 5px 0 #244caa}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.result{font-size:clamp(24px,3vw,34px);font-weight:900;margin:12px}
+.note{font-size:14px;color:#8793a7;text-align:center;margin-top:18px}
+@media(max-width:650px){
+ body{padding:5px}.app{min-height:calc(100dvh - 10px);border-radius:18px;padding:14px 10px}
+ header{margin-bottom:10px}.brand{font-size:15px}.pill{font-size:12px;padding:8px 10px}
+ .progress{height:9px;margin-bottom:12px}.levels{gap:10px}.level-card{min-height:135px;padding:16px 8px;border-radius:16px}
+ .challenge{padding:20px 7px;margin-bottom:14px}.piece{min-width:72px;padding:12px 10px;font-size:clamp(32px,9vw,48px);border-radius:14px}
+ .choices{gap:8px}.choice{min-height:clamp(76px,13vh,105px);font-size:clamp(23px,6.5vw,37px);border-radius:14px;box-shadow:0 5px 0 #dce5f7}
+ .btn{min-height:48px;padding:11px 16px;font-size:14px}.feedback{font-size:17px;min-height:34px;margin:12px 0 3px}
+}
+@media(max-width:370px){.levels{grid-template-columns:1fr}.choice{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand">📚 Petualangan Mengeja</div>
+ <div class="stats"><div class="pill" id="levelPill">Pilih level</div><div class="pill">⭐ <span id="score">0</span></div></div>
+</header>
+<div class="progress"><div id="bar"></div></div>
+<main>
+<section id="home">
+ <h1>Yuk, belajar mengeja!</h1>
+ <p class="sub">Pilih level untuk mulai menggabungkan suku kata.</p>
+ <div class="levels">
+  <button class="level-card" data-level="0">LEVEL 1<span>2 huruf + 3 huruf</span><span>PA + NAS = PANAS</span></button>
+  <button class="level-card" data-level="1">LEVEL 2<span>3 huruf + 2 huruf</span><span>TAN + PA = TANPA</span></button>
+ </div>
+ <p class="note">Tekan tombol suara untuk mendengarkan. Tidak ada batas waktu.</p>
+</section>
+<section id="game" class="hidden">
+ <div class="meta" id="meta"></div>
+ <h1 id="heading">Gabungkan suku kata</h1>
+ <p class="sub" id="instruction">Baca kedua bagian, lalu pilih kata yang benar.</p>
+ <div class="challenge">
+  <div class="prompt">Gabungkan kedua suku kata ini</div>
+  <div class="pieces" id="pieces"></div>
+ </div>
+ <p class="question">Kata apakah yang terbentuk?</p>
+ <div class="choices" id="choices"></div>
+ <div class="feedback" id="feedback" aria-live="polite">Ayo mulai!</div>
+ <div class="actions">
+  <button class="btn" id="hear">🔊 Dengarkan</button>
+  <button class="btn primary hidden" id="next">Lanjut ➜</button>
+  <button class="btn hidden" id="homeBtn">Pilih level</button>
+ </div>
+</section>
+<section id="done" class="hidden">
+ <div style="font-size:76px">🏆</div>
+ <h1>Hebat! Kamu berhasil!</h1>
+ <p class="sub" id="resultText"></p>
+ <div class="actions">
+  <button class="btn primary" id="again">Ulangi level ini</button>
+  <button class="btn" id="chooseLevel">Pilih level</button>
+ </div>
+</section>
+</main>
+</div>
+<script>
+(()=>{
+const data=[
+[
+['BU','KAN','BUKAN'],['PA','NAS','PANAS'],['KU','PAS','KUPAS'],['KU','MAN','KUMAN'],
+['BA','TAS','BATAS'],['KA','PAN','KAPAN'],['SA','KIT','SAKIT'],['TA','MAN','TAMAN'],
+['MA','KAN','MAKAN'],['LA','WAN','LAWAN'],['PA','SAR','PASAR'],['KA','MAR','KAMAR'],
+['PA','GAR','PAGAR'],['SA','BAR','SABAR'],['LA','PAR','LAPAR'],['KA','BUR','KABUR'],
+['MA','LAM','MALAM'],['TI','KUS','TIKUS'],['TI','PIS','TIPIS'],['TE','BAL','TEBAL'],
+['TE','GAS','TEGAS'],['TO','LAK','TOLAK'],['TU','TUP','TUTUP'],['TU','LIS','TULIS'],
+['BI','BIR','BIBIR'],['BU','BUR','BUBUR'],['BE','BAS','BEBAS'],['BO','TOL','BOTOL'],
+['CA','BUT','CABUT'],['CE','TAK','CETAK'],['CI','CAK','CICAK'],['DA','PUR','DAPUR'],
+['DE','KAT','DEKAT'],['DU','DUK','DUDUK'],['GA','TAL','GATAL'],['GO','SOK','GOSOK'],
+['HA','BIS','HABIS'],['HU','JAN','HUJAN'],['KA','PAL','KAPAL'],['KA','SUR','KASUR']
+],
+[
+['TAN','PA','TANPA'],['BAN','TU','BANTU'],['MAN','DI','MANDI'],['PAN','DA','PANDA'],
+['LAM','PU','LAMPU'],['PIN','TU','PINTU'],['KUN','CI','KUNCI'],['BEN','CI','BENCI'],
+['RIN','DU','RINDU'],['MIN','TA','MINTA'],['CIN','TA','CINTA'],['JAN','JI','JANJI'],
+['TAN','DA','TANDA'],['GAN','TI','GANTI'],['BEN','DA','BENDA'],['LEN','SA','LENSA'],
+['PAN','CI','PANCI'],['TIN','TA','TINTA'],['RAM','BU','RAMBU'],['JAM','BU','JAMBU'],
+['RIM','BA','RIMBA'],['BAM','BU','BAMBU'],['TIM','BA','TIMBA'],['SAK','TI','SAKTI'],
+['BAK','TI','BAKTI'],['BUK','TI','BUKTI'],['WAK','TU','WAKTU'],['BAK','SO','BAKSO'],
+['TAK','SI','TAKSI'],['MAK','NA','MAKNA'],['YAK','NI','YAKNI'],['LAK','SA','LAKSA'],
+['FAK','TA','FAKTA'],['TAK','WA','TAKWA'],['CAN','DU','CANDU'],['TAN','DU','TANDU'],
+['KEN','DI','KENDI'],['SEN','DI','SENDI'],['REN','TA','RENTA'],['TEN','DA','TENDA']
+]
+];
+const $=id=>document.getElementById(id);
+let level=0,order=[],pos=0,score=0,answered=false,current=null;
+function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='id-ID';u.rate=.82;u.pitch=1;speechSynthesis.speak(u)}
+function show(which){['home','game','done'].forEach(x=>$(x).classList.toggle('hidden',x!==which))}
+function start(n){level=n;order=shuffle(data[level].map((_,i)=>i));pos=0;score=0;$('score').textContent='0';$('levelPill').textContent='Level '+(level+1);show('game');render()}
+function render(){
+ answered=false;current=data[level][order[pos]];
+ $('meta').textContent=`Level ${level+1} • Soal ${pos+1} dari ${order.length}`;
+ $('bar').style.width=((pos+1)/order.length*100)+'%';
+ $('pieces').innerHTML=`<span class="piece">${current[0]}</span><span class="plus">+</span><span class="piece">${current[1]}</span>`;
+ $('choices').innerHTML='';$('feedback').textContent='Pilih kata yang benar!';$('feedback').className='feedback';
+ $('next').classList.add('hidden');$('homeBtn').classList.add('hidden');$('hear').disabled=false;
+ let distractors=shuffle(data[level].filter(x=>x[2]!==current[2]).map(x=>x[2])).slice(0,2);
+ let choices=shuffle([current[2],...distractors]);
+ choices.forEach(word=>{let b=document.createElement('button');b.className='choice';b.textContent=word;b.type='button';b.addEventListener('click',()=>answer(b,word));$('choices').appendChild(b)});
+ $('hear').onclick=()=>speak(current[0]+' ... '+current[1]+' ... '+current[2]);
+}
+function answer(button,word){
+ if(answered)return;answered=true;let good=word===current[2];
+ if(good){score+=10;$('feedback').textContent='Benar! Hebat sekali! ⭐';$('feedback').className='feedback good';}
+ else{$('feedback').textContent='Belum tepat. Jawabannya: '+current[2];$('feedback').className='feedback bad';}
+ [...$('choices').children].forEach(b=>{b.disabled=true;if(b.textContent===current[2])b.classList.add('correct');else if(b===button)b.classList.add('wrong')});
+ $('score').textContent=score;$('hear').disabled=true;$('next').classList.remove('hidden');$('homeBtn').classList.remove('hidden');
+ speak(current[0]+' ... '+current[1]+' ... '+current[2]);
+}
+function next(){if(!answered)return;pos++;if(pos>=order.length){$('bar').style.width='100%';$('resultText').textContent=`Kamu menyelesaikan ${order.length} kata dan mendapat ${score} dari ${order.length*10} bintang.`;show('done')}else render()}
+document.querySelectorAll('.level-card').forEach(b=>b.addEventListener('click',()=>start(Number(b.dataset.level))));
+$('next').addEventListener('click',next);
+$('homeBtn').addEventListener('click',()=>{show('home');$('bar').style.width='0';$('levelPill').textContent='Pilih level'});
+$('chooseLevel').addEventListener('click',()=>{show('home');$('bar').style.width='0';$('levelPill').textContent='Pilih level'});
+$('again').addEventListener('click',()=>start(level));
+})();
+</script>
+</body>
+</html>
