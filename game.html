@@ -53,6 +53,54 @@ h1{font-size:clamp(28px,4vw,44px);margin:4px 0 8px}
  .btn{min-height:48px;padding:11px 16px;font-size:14px}.feedback{font-size:17px;min-height:34px;margin:12px 0 3px}
 }
 @media(max-width:370px){.levels{grid-template-columns:1fr}.choice{font-size:21px}}
+
+/* Penyegaran tampilan: lebih ceria, lapang, dan nyaman disentuh di tablet */
+:root{--ink:#20304b;--blue:#4169d8;--blue2:#edf2ff;--green:#16845f;--red:#c34d48;--gold:#f4bd45}
+body{background:radial-gradient(circle at 12% 10%,#dceaff 0,transparent 30%),radial-gradient(circle at 90% 85%,#ffedcf 0,transparent 28%),linear-gradient(135deg,#f1f6ff,#fffaf0);padding:clamp(8px,2vw,22px)}
+.app{max-width:1120px;border:1px solid #e8edf7;border-radius:30px;padding:clamp(18px,3.5vw,42px);box-shadow:0 18px 55px #304b7818}
+header{padding-bottom:14px;border-bottom:1px solid #edf0f6;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:9px;letter-spacing:-.5px}
+.pill{background:#f0f4ff;border:1px solid #e2eaff;color:#34518b;padding:10px 16px}
+.progress{height:13px;background:#edf1f8;border:1px solid #e7ecf5}
+.progress>div{border-radius:99px;background:linear-gradient(90deg,#5a83ed,#50c69b)}
+h1{letter-spacing:-1px;color:#243b65}
+.sub{line-height:1.5}
+.levels{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1000px;gap:16px;margin:22px auto}
+.level-card{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;text-decoration:none;border:2px solid #e2e9f7;background:linear-gradient(155deg,#fbfcff,#f0f5ff);border-radius:24px;min-height:190px;padding:22px 14px;box-shadow:0 7px 0 #e2e9f5,0 12px 24px #324d7a0b;transition:transform .16s,box-shadow .16s,border-color .16s}
+.level-card:hover{transform:translateY(-3px);border-color:#b9caf2;box-shadow:0 9px 0 #e2e9f5,0 16px 28px #324d7a14}
+.level-card span{line-height:1.45}
+.maryam-card{color:#8b4778;background:linear-gradient(145deg,#fff5fb,#fff0f5);border-color:#f4d8e9;box-shadow:0 7px 0 #f2dfeb,0 12px 24px #7b41600b}
+.maryam-card span{color:#986584}
+.maryam-card:hover{border-color:#e8b9d5;box-shadow:0 9px 0 #f2dfeb,0 16px 28px #7b416014}
+.challenge{background:linear-gradient(135deg,#f1f6ff,#fffaf0);border:2px solid #e2eafa;box-shadow:inset 0 1px 0 #fff}
+.piece{border:2px solid #e2eaff;box-shadow:0 6px 0 #e4eaf6}
+.choice{background:linear-gradient(145deg,#f1f5ff,#e9f0ff);box-shadow:0 7px 0 #dce5f7;transition:transform .12s,filter .12s}
+.choice:hover{filter:brightness(.98);transform:translateY(-2px)}
+.choice.correct{background:#ddf7eb;box-shadow:0 6px 0 #bce8d4}
+.choice.wrong{background:#ffe7e5;box-shadow:0 6px 0 #f4c9c5}
+.btn{border:1px solid #e2e8f2;box-shadow:0 3px 0 #e7ebf2}
+.btn.primary{border:0;box-shadow:0 5px 0 #244caa}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:4px solid #f4bd45;outline-offset:3px}
+.note{line-height:1.5}
+@media(max-width:760px){
+ .levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .level-card{min-height:155px;padding:18px 10px}
+ .maryam-card{grid-column:1/-1;min-height:125px}
+}
+@media(max-width:480px){
+ .app{border-radius:20px;padding:16px 11px}
+ header{align-items:flex-start}
+ .brand{font-size:16px}
+ .stats{gap:6px}
+ .pill{padding:7px 9px}
+ .levels{gap:10px}
+ .level-card{min-height:142px;font-size:19px;border-radius:18px}
+ .level-card span{font-size:13px;margin-top:8px}
+ .maryam-card{min-height:112px}
+}
+@media(max-width:370px){.levels{grid-template-columns:1fr}.maryam-card{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -69,6 +117,12 @@ h1{font-size:clamp(28px,4vw,44px);margin:4px 0 8px}
  <div class="levels">
   <button class="level-card" data-level="0">LEVEL 1<span>2 huruf + 3 huruf</span><span>PA + NAS = PANAS</span></button>
   <button class="level-card" data-level="1">LEVEL 2<span>3 huruf + 2 huruf</span><span>TAN + PA = TANPA</span></button>
+  <a class="level-card maryam-card" href="game3.html" aria-label="Belajar Maryam, buka permainan Maryam">
+   <span style="font-size:38px;margin:0 0 8px">🌸</span>
+   BELAJAR MARYAM
+   <span>Mulai permainan Maryam</span>
+   <span style="font-size:15px;margin-top:10px">Sentuh untuk bermain ➜</span>
+  </a>
  </div>
  <p class="note">Tekan tombol suara untuk mendengarkan. Tidak ada batas waktu.</p>
 </section>
