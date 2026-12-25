@@ -19,9 +19,12 @@ button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:1
 .order-choice.active{border-color:var(--blue);background:#eff6ff;color:#1d4ed8}
 .order-choice strong{font-size:16px;display:block}.order-choice small{color:var(--muted)}
 .category{border:1px solid var(--line);border-radius:13px;margin:12px 0;overflow:hidden}
-.cat-head{display:flex;align-items:center;gap:10px;padding:13px;background:#f8faff;border-bottom:1px solid var(--line)}
-.cat-head input{width:22px;height:22px;accent-color:var(--blue)}
-.cat-head strong{font-size:15px;color:#1e3a8a;flex:1}
+.cat-head{display:flex;align-items:center;gap:10px;padding:0;background:#f8faff;border-bottom:1px solid var(--line)}
+.cat-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:15px 13px;background:transparent;color:#1e3a8a;text-align:left;border-radius:0;font-size:15px}
+.cat-toggle strong{font-size:16px;flex:1}.cat-toggle .toggle-state{font-size:12px;color:var(--muted);font-weight:600}
+.cat-toggle.selected{background:#eaf1ff;color:#1d4ed8}
+.cat-toggle .mark{width:23px;height:23px;border:2px solid #94a3b8;border-radius:7px;display:grid;place-items:center;background:white;color:white;font-size:15px;flex:none}
+.cat-toggle.selected .mark{background:var(--blue);border-color:var(--blue)}
 .cat-items{padding:4px 12px}
 .product{display:grid;grid-template-columns:25px minmax(0,1fr) 100px;gap:9px;align-items:center;padding:11px 0;border-bottom:1px solid #f1f5f9}
 .product:last-child{border:0}.product input[type=checkbox]{width:21px;height:21px;accent-color:var(--blue)}
@@ -75,19 +78,28 @@ function renderProductGroups(){
   if(!items.length)return;
   const section=document.createElement("div");section.className="category";
   const head=document.createElement("div");head.className="cat-head";
-  const all=document.createElement("input");all.type="checkbox";all.setAttribute("aria-label","Pilih semua "+cat.nama);
+  const all=document.createElement("button");all.type="button";all.className="cat-toggle";all.setAttribute("aria-label","Pilih semua "+cat.nama);
+  const mark=document.createElement("span");mark.className="mark";mark.textContent="✓";
   const title=document.createElement("strong");title.textContent=cat.nama;
-  const hint=document.createElement("span");hint.className="muted";hint.textContent="Pilih semua";
-  head.append(all,title,hint);section.append(head);
+  const hint=document.createElement("span");hint.className="toggle-state";hint.textContent="Ketuk untuk pilih semua";
+  all.append(mark,title,hint);head.append(all);section.append(head);
   const body=document.createElement("div");body.className="cat-items";
   items.forEach(p=>{
    const row=document.createElement("div");row.className="product";row.dataset.id=p.id;
-   row.innerHTML=`<input type="checkbox" class="pick" aria-label="Pilih ${esc(p.nama)}"><div><div class="pname">${esc(p.nama)}</div><div class="unit">Satuan: ${esc(p.satuan||"pcs")}</div></div><input class="qty" type="number" min="1" step="1" value="1" disabled aria-label="Jumlah ${esc(p.nama)}">`;
+   const initialQty=Number.isInteger(Number(p.defaultQty))&&Number(p.defaultQty)>0?Number(p.defaultQty):1;
+   row.innerHTML=`<input type="checkbox" class="pick" aria-label="Pilih ${esc(p.nama)}"><div><div class="pname">${esc(p.nama)}</div><div class="unit">Satuan: ${esc(p.satuan||"pcs")}</div></div><input class="qty" type="number" min="1" step="1" value="${initialQty}" disabled aria-label="Jumlah ${esc(p.nama)}">`;
    const check=row.querySelector(".pick"),qty=row.querySelector(".qty");
-   check.addEventListener("change",()=>{qty.disabled=!check.checked;row.classList.toggle("unchecked",!check.checked);all.checked=items.every(x=>{const r=body.querySelector(`[data-id="${CSS.escape(x.id)}"]`);return r&&r.querySelector(".pick").checked;});all.indeterminate=!all.checked&&items.some(x=>{const r=body.querySelector(`[data-id="${CSS.escape(x.id)}"]`);return r&&r.querySelector(".pick").checked;});});
+   check.addEventListener("change",()=>{qty.disabled=!check.checked;row.classList.toggle("unchecked",!check.checked);syncCategoryButton();});
    body.appendChild(row);
   });
-  all.addEventListener("change",()=>{body.querySelectorAll(".product").forEach(row=>{const c=row.querySelector(".pick"),q=row.querySelector(".qty");c.checked=all.checked;q.disabled=!all.checked;row.classList.toggle("unchecked",!all.checked);});all.indeterminate=false;});
+  function syncCategoryButton(){
+   const rows=[...body.querySelectorAll(".product")],picked=rows.filter(r=>r.querySelector(".pick").checked).length;
+   const complete=picked===rows.length&&rows.length>0;
+   all.classList.toggle("selected",complete);
+   hint.textContent=complete?"Semua terpilih":picked?`${picked} dipilih`:"Ketuk untuk pilih semua";
+   mark.textContent=complete?"✓":"";
+  }
+  all.addEventListener("click",()=>{const rows=[...body.querySelectorAll(".product")];const shouldSelect=!rows.every(row=>row.querySelector(".pick").checked);rows.forEach(row=>{const c=row.querySelector(".pick"),q=row.querySelector(".qty");c.checked=shouldSelect;q.disabled=!shouldSelect;row.classList.toggle("unchecked",!shouldSelect);});syncCategoryButton();});
   section.append(body);host.append(section);
  });
  if(!host.children.length)host.innerHTML='<div class="empty">Belum ada produk aktif pada kategori order ini.</div>';
@@ -115,7 +127,7 @@ async function load(){
  }catch(e){$("orderChoices").innerHTML='<div class="empty">Gagal memuat daftar order. Periksa Firebase Rules.</div>';$("history").innerHTML='<div class="empty">Riwayat belum dapat dimuat.</div>';console.error(e);}
 }
 $("saveSend").addEventListener("click",async()=>{
- try{if(!selectedOrder)throw new Error("Pilih nama order terlebih dahulu.");const nomorWa=$("waNumber").value.replace(/\D/g,"");if(!nomorWa)throw new Error("Isi nomor WhatsApp tujuan.");const groups=collectGroups();if(!groups.length)throw new Error("Pilih minimal satu produk.");const o={judul:selectedOrder.nama,orderId:selectedOrder.id,nomorWa,catatan:$("orderNote").value.trim(),groups,createdAt:Date.now()};$("saveSend").disabled=true;setStatus("Menyimpan pesanan…");const result=await api(HISTORY_PATH,{method:"POST",body:JSON.stringify(o)});o.id=result?.name;orders.unshift(o);renderHistory();setStatus("Pesanan tersimpan. Membuka WhatsApp…");sendWA(o);$("productGroups").querySelectorAll(".product").forEach(r=>{r.querySelector(".pick").checked=false;r.querySelector(".qty").disabled=true;r.querySelector(".qty").value=1;r.classList.add("unchecked");});$("productGroups").querySelectorAll(".cat-head input").forEach(c=>{c.checked=false;c.indeterminate=false;});$("orderNote").value="";
+ try{if(!selectedOrder)throw new Error("Pilih nama order terlebih dahulu.");const nomorWa=$("waNumber").value.replace(/\D/g,"");if(!nomorWa)throw new Error("Isi nomor WhatsApp tujuan.");const groups=collectGroups();if(!groups.length)throw new Error("Pilih minimal satu produk.");const o={judul:selectedOrder.nama,orderId:selectedOrder.id,nomorWa,catatan:$("orderNote").value.trim(),groups,createdAt:Date.now()};$("saveSend").disabled=true;setStatus("Menyimpan pesanan…");const result=await api(HISTORY_PATH,{method:"POST",body:JSON.stringify(o)});o.id=result?.name;orders.unshift(o);renderHistory();setStatus("Pesanan tersimpan. Membuka WhatsApp…");sendWA(o);$("productGroups").querySelectorAll(".product").forEach(r=>{const p=products.find(x=>x.id===r.dataset.id);r.querySelector(".pick").checked=false;r.querySelector(".qty").disabled=true;r.querySelector(".qty").value=(Number.isInteger(Number(p?.defaultQty))&&Number(p.defaultQty)>0)?Number(p.defaultQty):1;r.classList.add("unchecked");});$("productGroups").querySelectorAll(".cat-toggle").forEach(c=>{c.classList.remove("selected");const hint=c.querySelector(".toggle-state"),mark=c.querySelector(".mark");if(hint)hint.textContent="Ketuk untuk pilih semua";if(mark)mark.textContent="";});$("orderNote").value="";
  }catch(e){alert(e.message);setStatus(e.message,true);}finally{$("saveSend").disabled=false;}
 });
 load();
