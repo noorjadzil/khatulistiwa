@@ -1,109 +1,94 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kelola Produk Order</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Produk Order</title>
 <style>
 :root{--navy:#173b75;--blue:#2563eb;--green:#15803d;--red:#dc2626;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
-header{background:var(--navy);color:#fff;padding:22px 16px}.wrap{max-width:760px;margin:auto;padding:15px}
-h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#dbeafe;font-size:14px}
+header{background:var(--navy);color:white;padding:20px 16px}.wrap{max-width:850px;margin:auto;padding:14px}
+h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#dbeafe;font-size:13px}
 .card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 16px #17203308}
-h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+h2{font-size:18px;margin:0 0 13px}label{display:block;font-size:13px;font-weight:700;margin:10px 0 6px}
 input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:white;color:var(--ink)}
-button{border:0;border-radius:10px;padding:11px 13px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--blue);color:#fff}.green{background:var(--green);color:#fff}.soft{background:#eaf1ff;color:#1d4ed8}.danger{background:#fee2e2;color:#b91c1c}.full{width:100%;margin-top:12px}
+button{border:0;border-radius:10px;padding:11px 13px;font-weight:700;font-size:13px;cursor:pointer}
+.primary{background:var(--blue);color:white}.green{background:var(--green);color:white}.soft{background:#eaf1ff;color:#1d4ed8}.danger{background:#fee2e2;color:#b91c1c}.gray{background:#e2e8f0;color:#334155}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{width:100%;margin-top:10px}
 .item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}
-.item-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.name{font-weight:700}.meta{font-size:12px;color:var(--muted);margin-top:4px}
-.actions{display:flex;gap:7px;margin-top:10px}.actions button{flex:1}.muted{font-size:12px;color:var(--muted);line-height:1.5}.status{font-size:12px;color:var(--muted);margin-top:10px}.empty{text-align:center;color:var(--muted);padding:18px}
-@media(max-width:520px){.wrap{padding:12px}.grid{grid-template-columns:1fr}.card{padding:14px}}
+.item-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.item strong{font-size:15px}
+.sub{font-size:12px;color:var(--muted);margin-top:5px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}
+.section-title{font-weight:800;color:#1e3a8a;margin:16px 0 7px;border-bottom:1px solid var(--line);padding-bottom:7px}
+.muted{font-size:12px;color:var(--muted);line-height:1.5}.empty{text-align:center;padding:16px;color:var(--muted);font-size:13px}
+.status{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:520px){.wrap{padding:11px}.card{padding:13px}.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><div class="wrap" style="padding:0 16px"><h1>Kelola Produk Order</h1><p>Tambah dan atur daftar produk yang tampil di halaman order.html.</p></div></header>
+<header><div class="wrap" style="padding:0 14px"><h1>Admin Produk Order</h1><p>Atur nama order, kategori, dan daftar barang.</p></div></header>
 <main class="wrap">
 <section class="card">
-<h2 id="formTitle">Tambah Produk</h2>
-<input type="hidden" id="editId">
-<label for="nama">Nama produk</label><input id="nama" placeholder="Contoh: Milku Ori">
-<div class="grid">
- <div><label for="kategori">Kategori</label><input id="kategori" list="kategoriList" placeholder="Contoh: Minuman"><datalist id="kategoriList"><option value="Minuman"><option value="Snack"><option value="Makanan"><option value="Lainnya"></datalist></div>
- <div><label for="satuan">Satuan</label><input id="satuan" list="satuanList" placeholder="Contoh: karton"><datalist id="satuanList"><option value="karton"><option value="dus"><option value="pcs"><option value="pack"><option value="ikat"><option value="botol"></datalist></div>
-</div>
-<label for="aktif">Status produk</label><select id="aktif"><option value="true">Aktif — tampil di halaman order</option><option value="false">Nonaktif — disembunyikan dari halaman order</option></select>
-<button class="primary full" id="save" type="button">Simpan Produk</button>
-<button class="soft full" id="cancel" type="button" style="display:none">Batal Edit</button>
-<div id="status" class="status">Menghubungkan ke Firebase…</div>
+<h2>Tambah Nama Order</h2>
+<label for="orderName">Nama order</label><input id="orderName" placeholder="Contoh: Wings">
+<button class="primary full" id="addOrder">Tambah Order</button>
+<div class="muted">Contoh: Wings, Nabati, atau pemasok lainnya.</div>
 </section>
 <section class="card">
-<h2>Daftar Produk</h2>
-<div class="muted">Produk aktif akan muncul otomatis di order.html. Produk nonaktif tetap tersimpan di Firebase.</div>
-<div id="list"><div class="empty">Memuat produk…</div></div>
+<h2>Tambah Kategori</h2>
+<label for="categoryOrder">Pilih nama order</label><select id="categoryOrder"><option value="">Memuat…</option></select>
+<label for="categoryName">Nama kategori</label><input id="categoryName" placeholder="Contoh: Minuman">
+<button class="primary full" id="addCategory">Tambah Kategori</button>
 </section>
+<section class="card">
+<h2>Tambah Produk</h2>
+<div class="grid">
+ <div><label for="productOrder">Nama order</label><select id="productOrder"><option value="">Pilih order</option></select></div>
+ <div><label for="productCategory">Kategori</label><select id="productCategory"><option value="">Pilih kategori</option></select></div>
+</div>
+<label for="productName">Nama produk</label><input id="productName" placeholder="Contoh: Milku Original">
+<label for="productUnit">Satuan</label><input id="productUnit" value="karton" placeholder="Contoh: karton">
+<button class="green full" id="addProduct">Simpan Produk</button>
+</section>
+<section class="card"><h2>Data yang Tersimpan</h2><div class="muted">Gunakan tombol aktif/nonaktif untuk menyembunyikan data dari halaman pemesanan. Menghapus data tidak menghapus riwayat pesanan lama.</div><div id="dataList"><div class="empty">Memuat data…</div></div><div id="status" class="status">Menghubungkan ke Firebase…</div></section>
 </main>
 <script>
-const DB="https://khatulistiwa-db7cc-default-rtdb.asia-southeast1.firebasedatabase.app";
-const PATH="/produk_order", $=id=>document.getElementById(id);
-let products=[];
-function status(m,error=false){$("status").textContent=m;$("status").style.color=error?"#dc2626":"#64748b";}
-async function api(path,options={}){
- const r=await fetch(DB+path+".json",{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
- if(!r.ok)throw new Error("Firebase error "+r.status+". Periksa Firebase Rules.");
- return r.status===204?null:r.json();
+const DB="https://khatulistiwa-db7cc-default-rtdb.asia-southeast1.firebasedatabase.app",OP="/daftar_order",PP="/produk_order";
+const $=id=>document.getElementById(id);let orderList=[],products=[];
+async function api(path,options={}){const r=await fetch(DB+path+".json",{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});if(!r.ok)throw new Error("Firebase error "+r.status+". Periksa Firebase Rules.");return r.status===204?null:r.json();}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function status(t,err=false){$("status").textContent=t;$("status").style.color=err?"#dc2626":"#64748b";}
+function refreshSelects(){
+ const opts='<option value="">Pilih order</option>'+orderList.filter(o=>o.aktif!==false).map(o=>`<option value="${esc(o.id)}">${esc(o.nama)}</option>`).join("");
+ $("categoryOrder").innerHTML=opts;$("productOrder").innerHTML=opts;refreshCategories();
 }
-function resetForm(){$("editId").value="";$("nama").value="";$("kategori").value="Minuman";$("satuan").value="karton";$("aktif").value="true";$("formTitle").textContent="Tambah Produk";$("save").textContent="Simpan Produk";$("cancel").style.display="none";}
-function render(){
- const host=$("list");host.innerHTML="";
- if(!products.length){host.innerHTML='<div class="empty">Belum ada produk. Tambahkan produk melalui formulir di atas.</div>';return;}
- products.sort((a,b)=>(a.kategori||"").localeCompare(b.kategori||"","id")||(a.nama||"").localeCompare(b.nama||"","id"));
- products.forEach(p=>{
-  const el=document.createElement("div");el.className="item";
-  const top=document.createElement("div");top.className="item-top";
-  const info=document.createElement("div");const nm=document.createElement("div");nm.className="name";nm.textContent=p.nama||"(Tanpa nama)";
-  const meta=document.createElement("div");meta.className="meta";meta.textContent=(p.kategori||"Lainnya")+" • "+(p.satuan||"pcs")+" • "+(p.aktif===false?"Nonaktif":"Aktif");
-  info.append(nm,meta);top.append(info);
-  const acts=document.createElement("div");acts.className="actions";
-  const edit=document.createElement("button");edit.className="soft";edit.textContent="Edit";edit.onclick=()=>editProduct(p.id);
-  const toggle=document.createElement("button");toggle.className="soft";toggle.textContent=p.aktif===false?"Aktifkan":"Nonaktifkan";toggle.onclick=()=>toggleProduct(p.id);
-  const del=document.createElement("button");del.className="danger";del.textContent="Hapus";del.onclick=()=>deleteProduct(p.id);
-  acts.append(edit,toggle,del);el.append(top,acts);host.appendChild(el);
+function refreshCategories(){
+ const id=$("productOrder").value;const o=orderList.find(x=>x.id===id);const cats=o?.kategori||{};
+ $("productCategory").innerHTML='<option value="">Pilih kategori</option>'+Object.entries(cats).filter(([k,c])=>c&&c.aktif!==false).map(([k,c])=>`<option value="${esc(k)}">${esc(c.nama)}</option>`).join("");
+}
+function renderData(){
+ const host=$("dataList");host.innerHTML="";if(!orderList.length){host.innerHTML='<div class="empty">Belum ada nama order.</div>';return;}
+ orderList.sort((a,b)=>(a.urutan||0)-(b.urutan||0)||a.nama.localeCompare(b.nama,"id")).forEach(o=>{
+  const wrap=document.createElement("div");wrap.className="item";
+  const head=document.createElement("div");head.className="item-top";const name=document.createElement("strong");name.textContent=o.nama;const state=document.createElement("span");state.className="muted";state.textContent=o.aktif===false?"Nonaktif":"Aktif";head.append(name,state);wrap.append(head);
+  const cats=o.kategori||{};Object.entries(cats).forEach(([catId,cat])=>{
+   const catTitle=document.createElement("div");catTitle.className="section-title";catTitle.textContent=cat.nama+(cat.aktif===false?" (Nonaktif)":"");wrap.append(catTitle);
+   const ps=products.filter(p=>p.orderId===o.id&&p.categoryId===catId);
+   ps.forEach(p=>{const line=document.createElement("div");line.className="item";line.style.background="#fafcff";const t=document.createElement("div");t.className="item-top";const n=document.createElement("strong");n.textContent=p.nama;const s=document.createElement("span");s.className="muted";s.textContent=(p.satuan||"pcs")+(p.aktif===false?" • Nonaktif":"");t.append(n,s);line.append(t);const a=document.createElement("div");a.className="actions";const toggle=document.createElement("button");toggle.className="soft";toggle.textContent=p.aktif===false?"Aktifkan":"Nonaktifkan";toggle.onclick=()=>patchProduct(p.id,{aktif:p.aktif===false});const del=document.createElement("button");del.className="danger";del.textContent="Hapus";del.onclick=()=>deleteProduct(p.id,p.nama);a.append(toggle,del);line.append(a);wrap.append(line);});
+   const ca=document.createElement("div");ca.className="actions";const ct=document.createElement("button");ct.className="soft";ct.textContent=cat.aktif===false?"Aktifkan kategori":"Nonaktifkan kategori";ct.onclick=()=>patchCategory(o.id,catId,{...cat,aktif:cat.aktif===false});const cd=document.createElement("button");cd.className="danger";cd.textContent="Hapus kategori";cd.onclick=()=>deleteCategory(o.id,catId,cat.nama);ca.append(ct,cd);wrap.append(ca);
+  });
+  const acts=document.createElement("div");acts.className="actions";const toggle=document.createElement("button");toggle.className="soft";toggle.textContent=o.aktif===false?"Aktifkan order":"Nonaktifkan order";toggle.onclick=()=>patchOrder(o.id,{aktif:o.aktif===false});const del=document.createElement("button");del.className="danger";del.textContent="Hapus order";del.onclick=()=>deleteOrder(o.id,o.nama);acts.append(toggle,del);wrap.append(acts);host.append(wrap);
  });
 }
-async function load(){
- try{const data=await api(PATH);products=data?Object.entries(data).map(([id,v])=>({id,...v})):[];render();status("Terhubung ke Firebase. "+products.length+" produk ditemukan.");}
- catch(e){$("list").innerHTML='<div class="empty">Gagal memuat produk dari Firebase.</div>';status(e.message,true);}
-}
-function editProduct(id){
- const p=products.find(x=>x.id===id);if(!p)return;
- $("editId").value=id;$("nama").value=p.nama||"";$("kategori").value=p.kategori||"Lainnya";$("satuan").value=p.satuan||"pcs";$("aktif").value=p.aktif===false?"false":"true";
- $("formTitle").textContent="Edit Produk";$("save").textContent="Simpan Perubahan";$("cancel").style.display="block";window.scrollTo({top:0,behavior:"smooth"});
-}
-async function toggleProduct(id){
- const p=products.find(x=>x.id===id);if(!p)return;
- try{await api(PATH+"/"+id,{method:"PATCH",body:JSON.stringify({aktif:p.aktif===false?true:false})});await load();}
- catch(e){alert(e.message);}
-}
-async function deleteProduct(id){
- if(!confirm("Hapus produk ini secara permanen?"))return;
- try{await api(PATH+"/"+id,{method:"DELETE"});await load();if($("editId").value===id)resetForm();}
- catch(e){alert(e.message);}
-}
-$("save").addEventListener("click",async()=>{
- const nama=$("nama").value.trim(),kategori=$("kategori").value.trim(),satuan=$("satuan").value.trim();
- if(!nama||!kategori||!satuan){alert("Lengkapi nama produk, kategori, dan satuan.");return;}
- const data={nama,kategori,satuan,aktif:$("aktif").value==="true",updatedAt:Date.now()};
- const id=$("editId").value;
- $("save").disabled=true;status("Menyimpan produk…");
- try{
-  if(id)await api(PATH+"/"+id,{method:"PATCH",body:JSON.stringify(data)});
-  else await api(PATH,{method:"POST",body:JSON.stringify({...data,createdAt:Date.now()})});
-  resetForm();await load();status("Produk berhasil disimpan.");
- }catch(e){status(e.message,true);alert(e.message);}
- finally{$("save").disabled=false;}
-});
-$("cancel").addEventListener("click",resetForm);
-resetForm();load();
+async function load(){try{const [o,p]=await Promise.all([api(OP),api(PP)]);orderList=o?Object.entries(o).map(([id,v])=>({id,...v})):[];products=p?Object.entries(p).map(([id,v])=>({id,...v})):[];refreshSelects();renderData();status("Terhubung. Data berhasil dimuat.");}catch(e){status(e.message,true);$("dataList").innerHTML='<div class="empty">Gagal memuat data. Periksa Firebase Rules.</div>';}}
+async function patchOrder(id,patch){try{await api(OP+"/"+id,{method:"PATCH",body:JSON.stringify(patch)});await load();}catch(e){alert(e.message);}}
+async function patchCategory(id,cid,value){try{await api(OP+"/"+id+"/kategori/"+cid,{method:"PUT",body:JSON.stringify(value)});await load();}catch(e){alert(e.message);}}
+async function patchProduct(id,patch){try{await api(PP+"/"+id,{method:"PATCH",body:JSON.stringify(patch)});await load();}catch(e){alert(e.message);}}
+async function deleteProduct(id,name){if(!confirm("Hapus produk "+name+"?"))return;try{await api(PP+"/"+id,{method:"DELETE"});await load();}catch(e){alert(e.message);}}
+async function deleteCategory(id,cid,name){if(products.some(p=>p.orderId===id&&p.categoryId===cid)){alert("Kategori masih memiliki produk. Hapus atau pindahkan produknya terlebih dahulu.");return;}if(!confirm("Hapus kategori "+name+"?"))return;try{await api(OP+"/"+id+"/kategori/"+cid,{method:"DELETE"});await load();}catch(e){alert(e.message);}}
+async function deleteOrder(id,name){if(products.some(p=>p.orderId===id)){alert("Order masih memiliki produk. Hapus produknya terlebih dahulu.");return;}if(!confirm("Hapus order "+name+"?"))return;try{await api(OP+"/"+id,{method:"DELETE"});await load();}catch(e){alert(e.message);}}
+$("productOrder").addEventListener("change",refreshCategories);
+$("addOrder").onclick=async()=>{const nama=$("orderName").value.trim();if(!nama){alert("Isi nama order.");return;}try{await api(OP,{method:"POST",body:JSON.stringify({nama,aktif:true,urutan:orderList.length+1,kategori:{}})});$("orderName").value="";await load();}catch(e){alert(e.message);}};
+$("addCategory").onclick=async()=>{const id=$("categoryOrder").value,nama=$("categoryName").value.trim();if(!id||!nama){alert("Pilih order dan isi nama kategori.");return;}const o=orderList.find(x=>x.id===id);const kategori={...(o.kategori||{})};const key="cat_"+Date.now();kategori[key]={nama,aktif:true,urutan:Object.keys(kategori).length+1};try{await api(OP+"/"+id+"/kategori",{method:"PUT",body:JSON.stringify(kategori)});$("categoryName").value="";await load();}catch(e){alert(e.message);}};
+$("addProduct").onclick=async()=>{const orderId=$("productOrder").value,categoryId=$("productCategory").value,nama=$("productName").value.trim(),satuan=$("productUnit").value.trim()||"pcs";if(!orderId||!categoryId||!nama){alert("Lengkapi nama order, kategori, dan produk.");return;}try{await api(PP,{method:"POST",body:JSON.stringify({nama,satuan,orderId,categoryId,aktif:true})});$("productName").value="";await load();}catch(e){alert(e.message);}};
+load();
 </script>
-</body>
-</html>
+</body></html>
