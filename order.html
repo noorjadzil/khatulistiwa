@@ -45,7 +45,7 @@ body{padding-bottom:100px}
 </style>
 </head>
 <body>
-<header><div class="wrap" style="padding:0 14px"><h1>Pemesanan Barang</h1><p>Pilih satu atau beberapa nama order, lalu pilih kategori dan jumlah barang.</p></div></header>
+<header><div class="wrap" style="padding:0 14px"><h1>Pemesanan Barang</h1><p>Pilih satu nama order, lalu pilih kategori dan jumlah barang.</p></div></header>
 <main class="wrap">
 <section class="card">
 <h2>1. Pilih Nama Order</h2><div id="orderChoices" class="order-grid"><div class="empty">Memuat daftar order…</div></div>
@@ -72,18 +72,27 @@ function renderOrders(){
  const host=$("orderChoices");host.innerHTML="";
  const active=orderList.filter(o=>o.aktif!==false).sort((a,b)=>(a.urutan||0)-(b.urutan||0)||a.nama.localeCompare(b.nama,"id"));
  if(!active.length){host.innerHTML='<div class="empty">Belum ada nama order. Admin perlu menambahkannya melalui produk_order.html.</div>';return;}
- active.forEach(o=>{const chosen=selectedOrders.some(x=>x.id===o.id);const b=document.createElement("button");b.type="button";b.className="order-choice"+(chosen?" active":"");b.innerHTML=`<strong>${esc(o.nama)}</strong><small>${chosen?"✓ Dipilih — ketuk untuk batal":"Ketuk untuk memilih"}</small>`;b.onclick=()=>chooseOrder(o.id);host.appendChild(b);});
+ active.forEach(o=>{const chosen=selectedOrders.some(x=>x.id===o.id);const b=document.createElement("button");b.type="button";b.className="order-choice"+(chosen?" active":"");b.innerHTML=`<strong>${esc(o.nama)}</strong><small>${chosen?"✓ Dipilih — ketuk untuk batal":"Ketuk untuk memilih"}</small>`;b.dataset.orderId=o.id;host.appendChild(b);});
 }
+// Delegasi klik: hanya satu nama order yang dapat aktif pada satu waktu.
+$("orderChoices").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-order-id]");
+ if(!button)return;
+ event.preventDefault();event.stopPropagation();
+ chooseOrder(button.dataset.orderId);
+});
 function chooseOrder(id){
- const found=orderList.find(o=>o.id===id);if(!found)return;
- selectedOrders=selectedOrders.some(o=>o.id===id)?selectedOrders.filter(o=>o.id!==id):[...selectedOrders,found];
+ const found=orderList.find(o=>String(o.id)===String(id));if(!found)return;
+ // Memilih order baru otomatis menggantikan pilihan sebelumnya.
+ // Jika tombol yang sama ditekan lagi, order tersebut tetap terpilih.
+ selectedOrders=[found];
  $("formCard").hidden=selectedOrders.length===0;
  $("selectedTitle").textContent=selectedOrders.length?"2. Pilih Barang — "+selectedOrders.map(o=>o.nama).join(" + "):"2. Pilih Barang";
  renderOrders();renderProductGroups();
 }
 function renderProductGroups(){
  const host=$("productGroups");host.innerHTML="";
- if(!selectedOrders.length){host.innerHTML='<div class="empty">Pilih satu atau beberapa nama order di atas.</div>';return;}
+ if(!selectedOrders.length){host.innerHTML='<div class="empty">Pilih satu nama order di atas.</div>';return;}
  selectedOrders.forEach(order=>{
   const panel=document.createElement("div");panel.className="order-panel";panel.dataset.orderId=order.id;
   const heading=document.createElement("div");heading.className="order-heading";heading.textContent=order.nama;panel.append(heading);
