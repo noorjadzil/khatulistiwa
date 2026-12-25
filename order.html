@@ -37,7 +37,10 @@ button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:1
 .field{margin:10px 0}.order-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
 .actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1}
 .empty{text-align:center;padding:18px;color:var(--muted);font-size:13px}
-.status{margin-top:10px;font-size:12px;color:var(--muted)}
+.status{margin-top:8px;font-size:12px;color:var(--muted)}
+.sticky-actions{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:rgba(255,255,255,.97);border-top:1px solid #cbd5e1;padding:10px max(14px,calc((100vw - 780px)/2 + 14px)) calc(10px + env(safe-area-inset-bottom));box-shadow:0 -5px 18px #17203318;backdrop-filter:blur(8px)}
+.sticky-actions button{margin:0;min-height:48px;font-size:15px}
+body{padding-bottom:100px}
 @media(max-width:520px){.wrap{padding:11px}.card{padding:13px}.order-grid{grid-template-columns:1fr 1fr}.product{grid-template-columns:25px minmax(0,1fr) 82px;gap:7px}}
 </style>
 </head>
@@ -49,14 +52,13 @@ button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:1
 </section>
 <section class="card" id="formCard" hidden>
 <h2 id="selectedTitle">2. Pilih Barang</h2>
-<label for="waNumber">Nomor WhatsApp tujuan</label><input id="waNumber" type="tel" inputmode="tel" value="+6287878460550">
 <label for="orderNote">Catatan (opsional)</label><input id="orderNote" placeholder="Contoh: dikirim hari Senin">
 <div id="productGroups"><div class="empty">Pilih order terlebih dahulu.</div></div>
-<button class="green full" id="saveSend" type="button">Simpan Order & Kirim WhatsApp</button>
-<div id="status" class="status">Menghubungkan ke Firebase…</div>
+<label for="waNumber">Nomor WhatsApp tujuan</label><input id="waNumber" type="tel" inputmode="tel" value="+6287878460550">
 </section>
 <section class="card"><h2>Riwayat Order</h2><div class="muted">Riwayat pesanan tersimpan di Firebase.</div><div id="history"><div class="empty">Memuat riwayat…</div></div></section>
 </main>
+<div class="sticky-actions"><button class="green full" id="saveSend" type="button">Simpan Order & Kirim WhatsApp</button><div id="status" class="status">Menghubungkan ke Firebase…</div></div>
 <script>
 const DB="https://khatulistiwa-db7cc-default-rtdb.asia-southeast1.firebasedatabase.app";
 const ORDER_PATH="/daftar_order", PRODUCT_PATH="/produk_order", HISTORY_PATH="/wings_orders";
@@ -78,7 +80,6 @@ function chooseOrder(id){
  $("formCard").hidden=selectedOrders.length===0;
  $("selectedTitle").textContent=selectedOrders.length?"2. Pilih Barang — "+selectedOrders.map(o=>o.nama).join(" + "):"2. Pilih Barang";
  renderOrders();renderProductGroups();
- if(selectedOrders.length)$("formCard").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderProductGroups(){
  const host=$("productGroups");host.innerHTML="";
@@ -151,7 +152,7 @@ async function load(){
  }catch(e){$("orderChoices").innerHTML='<div class="empty">Gagal memuat daftar order. Periksa Firebase Rules.</div>';$("history").innerHTML='<div class="empty">Riwayat belum dapat dimuat.</div>';console.error(e);}
 }
 $("saveSend").addEventListener("click",async()=>{
- try{if(!selectedOrder)throw new Error("Pilih nama order terlebih dahulu.");const nomorWa=$("waNumber").value.replace(/\D/g,"");if(!nomorWa)throw new Error("Isi nomor WhatsApp tujuan.");const selected=collectGroups();if(!selected.length)throw new Error("Pilih minimal satu produk dari order yang dipilih.");const o={judul:selected.map(x=>x.orderName).join(" + "),orders:selected,nomorWa,catatan:$("orderNote").value.trim(),createdAt:Date.now()};$("saveSend").disabled=true;setStatus("Menyimpan pesanan…");const result=await api(HISTORY_PATH,{method:"POST",body:JSON.stringify(o)});o.id=result?.name;orders.unshift(o);renderHistory();setStatus("Pesanan tersimpan. Membuka WhatsApp…");sendWA(o);selectedProductState={};renderProductGroups();$("orderNote").value="";
+ try{if(!selectedOrders.length)throw new Error("Pilih nama order terlebih dahulu.");const nomorWa=$("waNumber").value.replace(/\D/g,"");if(!nomorWa)throw new Error("Isi nomor WhatsApp tujuan.");const selected=collectGroups();if(!selected.length)throw new Error("Pilih minimal satu produk dari order yang dipilih.");const o={judul:selected.map(x=>x.orderName).join(" + "),orders:selected,nomorWa,catatan:$("orderNote").value.trim(),createdAt:Date.now()};$("saveSend").disabled=true;setStatus("Menyimpan pesanan…");const result=await api(HISTORY_PATH,{method:"POST",body:JSON.stringify(o)});o.id=result?.name;orders.unshift(o);renderHistory();setStatus("Pesanan tersimpan. Membuka WhatsApp…");sendWA(o);selectedProductState={};renderProductGroups();$("orderNote").value="";
  }catch(e){alert(e.message);setStatus(e.message,true);}finally{$("saveSend").disabled=false;}
 });
 load();
