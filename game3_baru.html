@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f8ff">
+<title>Petualangan Cari Huruf</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--ink:#24324b;--blue:#4778e8;--soft:#edf3ff;--green:#21a879}
+  html,body{width:100%;min-height:100%;margin:0;-webkit-text-size-adjust:100%}
+  body{
+    min-height:100vh;min-height:100dvh;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(145deg,#eaf2ff,#fff8e8);
+    display:flex;align-items:stretch;justify-content:center;
+    padding:10px;
+  }
+  .game{
+    width:100%;max-width:none;min-height:calc(100vh - 20px);min-height:calc(100dvh - 20px);
+    margin:auto;background:#fff;border-radius:26px;
+    padding:clamp(20px,3.5vw,42px);
+    box-shadow:0 12px 40px #34508020;
+    text-align:center;display:flex;flex-direction:column;justify-content:center;
+  }
+  .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:clamp(18px,3vh,30px)}
+  .brand{font-weight:800;font-size:clamp(20px,2.8vw,30px);color:#46618d}
+  .level-pill,.score-pill{background:var(--soft);padding:12px 18px;border-radius:99px;font-weight:800;font-size:clamp(16px,2vw,21px);white-space:nowrap}
+  .progress{height:13px;background:#edf0f6;border-radius:99px;overflow:hidden;margin:0 0 26px}
+  .progress-in{height:100%;width:20%;background:linear-gradient(90deg,#6e9cff,#56c9ad);border-radius:99px;transition:width .35s}
+  h1{font-size:clamp(30px,4vw,46px);margin:0 0 8px;color:#253957}
+  .sub{margin:0 0 24px;color:#74819a;font-size:20px}
+  #questionCount{font-size:clamp(18px,2.4vw,25px)!important;margin:0 0 22px!important}
+  #playScreen{width:100%}
+  #playScreen > div:first-child{height:clamp(10px,2.5vh,25px)!important}
+  .choices{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:clamp(14px,2.5vw,30px);width:100%;max-width:1160px;margin:0 auto;
+  }
+  .choice{
+    border:0;border-radius:clamp(18px,2.5vw,30px);aspect-ratio:1;
+    width:100%;min-width:0;max-width:none;
+    background:#f1f5ff;color:#334b72;
+    font-size:clamp(54px,9vw,104px);font-weight:900;cursor:pointer;
+    box-shadow:0 8px 0 #dce5f7;transition:transform .12s,background .15s;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  .choice:active{transform:translateY(4px);box-shadow:0 3px 0 #dce5f7}
+  .choice:focus-visible,.action:focus-visible{outline:4px solid #ffcb4b;outline-offset:3px}
+  .choice.correct{background:#dff8ed;color:#13845f;box-shadow:0 7px 0 #b9e9d5}
+  .choice.wrong{background:#ffe7e5;color:#c44e48;box-shadow:0 7px 0 #f5c9c5;animation:shake .25s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .feedback{min-height:44px;margin:clamp(20px,3vh,30px) 0 8px;font-size:clamp(20px,2.8vw,28px);font-weight:800}
+  .feedback.good{color:var(--green)}.feedback.bad{color:#d45c54}
+  .bottom{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+  .action{border:0;border-radius:16px;padding:17px 30px;min-height:60px;font-size:clamp(18px,2.3vw,24px);font-weight:800;cursor:pointer;background:#edf2fb;color:#4c6081;touch-action:manipulation}
+  .action.primary{background:var(--blue);color:white;box-shadow:0 6px 0 #315fc4}
+  .action:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .hidden{display:none!important}
+  .finish-icon{font-size:clamp(70px,10vw,100px);margin:10px 0}
+  .finish h2{font-size:clamp(34px,5vw,48px);margin:8px 0}
+  .finish p{color:#71809a;font-size:clamp(19px,2.5vw,25px)}
+  .stars{font-size:clamp(36px,5vw,48px);letter-spacing:8px;margin:16px}
+  .hint{font-size:clamp(15px,1.8vw,19px);color:#97a1b3;margin-top:clamp(22px,3vh,32px)}
+  /* Ponsel tetap nyaman, sedangkan tablet menggunakan ruang layar lebih luas. */
+  @media(max-width:600px){
+    body{padding:7px}
+    .game{min-height:calc(100dvh - 14px);border-radius:20px;padding:16px 12px}
+    .top{gap:6px;margin-bottom:16px}
+    .brand{font-size:14px}
+    .level-pill,.score-pill{padding:8px 9px;font-size:12px}
+    .progress{height:9px;margin-bottom:20px}
+    #questionCount{font-size:15px!important;margin-bottom:16px!important}
+    #playScreen > div:first-child{height:12px!important}
+    .choices{gap:8px}
+    .choice{font-size:clamp(30px,9vw,48px);border-radius:13px;box-shadow:0 5px 0 #dce5f7}
+    .feedback{font-size:17px;min-height:34px;margin:18px 0 5px}
+    .action{min-height:48px;padding:12px 17px;font-size:15px}
+    .hint{font-size:12px;margin-top:17px}
+  }
+  @media(max-height:600px) and (min-width:601px){
+    body{padding:6px}
+    .game{min-height:calc(100dvh - 12px);padding:14px 24px}
+    .top{margin-bottom:10px}
+    .progress{margin-bottom:12px}
+    #questionCount{margin-bottom:8px!important}
+    #playScreen > div:first-child{height:4px!important}
+    .choices{max-width:900px;gap:14px}
+    .choice{max-height: min(24vw,34vh);aspect-ratio:1}
+    .feedback{margin:10px 0 4px;min-height:30px}
+    .hint{margin-top:10px}
+  }
+  /* Ukuran besar khusus anak-anak dan tablet: huruf pilihan memenuhi layar */
+  body{
+    padding:8px;
+    background:linear-gradient(145deg,#e1f4ff,#fff2d6 55%,#fce7f3);
+  }
+  .game{
+    min-height:calc(100dvh - 16px);
+    padding:clamp(22px,3.5vw,48px);
+    border-radius:30px;
+  }
+  .top{margin-bottom:clamp(22px,3.5vh,38px)}
+  .brand{font-size:clamp(27px,3.2vw,42px)}
+  .level-pill,.score-pill{
+    font-size:clamp(22px,2.5vw,30px);
+    padding:15px 22px;
+  }
+  .progress{height:19px;margin-bottom:32px}
+  h1{font-size:clamp(42px,5.5vw,68px)}
+  .sub{font-size:clamp(25px,3vw,36px)}
+  #questionCount{font-size:clamp(25px,3vw,36px)!important;margin-bottom:30px!important}
+  #playScreen > div:first-child{height:clamp(16px,3vh,32px)!important}
+  .choices{
+    max-width:1500px;
+    gap:clamp(18px,3vw,38px);
+  }
+  .choice{
+    font-size:clamp(76px,11vw,150px);
+    border-radius:30px;
+    box-shadow:0 10px 0 #dce5f7;
+  }
+  .choice:active{transform:translateY(4px);box-shadow:0 5px 0 #dce5f7}
+  .feedback{
+    min-height:64px;
+    margin:clamp(24px,4vh,38px) 0 12px;
+    font-size:clamp(30px,3.5vw,42px);
+  }
+  .bottom{gap:18px;margin-top:20px}
+  .action{
+    min-height:82px;
+    padding:20px 36px;
+    border-radius:22px;
+    font-size:clamp(25px,3vw,34px);
+  }
+  .finish-icon{font-size:clamp(90px,13vw,130px)}
+  .finish h2{font-size:clamp(44px,6vw,64px)}
+  .finish p{font-size:clamp(26px,3vw,34px)}
+  .stars{font-size:clamp(48px,6vw,66px)}
+  .hint{font-size:clamp(21px,2.5vw,28px);margin-top:clamp(26px,4vh,42px)}
+  @media(max-width:600px){
+    body{padding:5px}
+    .game{min-height:calc(100dvh - 10px);padding:20px 12px;border-radius:22px}
+    .top{gap:8px;margin-bottom:22px}
+    .brand{font-size:clamp(19px,5vw,25px)}
+    .level-pill,.score-pill{font-size:clamp(16px,4vw,20px);padding:10px 12px}
+    .progress{height:13px;margin-bottom:24px}
+    #questionCount{font-size:20px!important;margin-bottom:22px!important}
+    .choices{gap:10px}
+    .choice{font-size:clamp(44px,12vw,68px);border-radius:17px;box-shadow:0 6px 0 #dce5f7}
+    .feedback{font-size:22px;min-height:44px;margin:22px 0 8px}
+    .action{min-height:62px;padding:14px 20px;font-size:20px}
+    .hint{font-size:16px;margin-top:22px}
+  }
+
+  /* Pilihan huruf dibuat besar, cerah, dan mudah dikenali anak. */
+  .choices{
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    max-width:1500px;
+    gap:clamp(14px,2.4vw,30px);
+  }
+  .choice{
+    color:#fff;
+    background:#ff6b6b;
+    border:5px solid rgba(255,255,255,.9);
+    font-size:clamp(82px,11vw,158px);
+    font-weight:1000;
+    text-shadow:0 3px 2px rgba(0,0,0,.12);
+    box-shadow:0 11px 0 #d94d58, 0 14px 24px rgba(30,50,80,.16);
+    transition:transform .12s,filter .12s,box-shadow .12s;
+  }
+  .choice:nth-child(5n+1){background:#ff626d;box-shadow:0 11px 0 #d94755,0 14px 24px #263b5b20}
+  .choice:nth-child(5n+2){background:#3989f5;box-shadow:0 11px 0 #2164c4,0 14px 24px #263b5b20}
+  .choice:nth-child(5n+3){background:#20b985;box-shadow:0 11px 0 #13865f,0 14px 24px #263b5b20}
+  .choice:nth-child(5n+4){background:#ffad32;box-shadow:0 11px 0 #d77d12,0 14px 24px #263b5b20}
+  .choice:nth-child(5n+5){background:#9a68e8;box-shadow:0 11px 0 #7044b5,0 14px 24px #263b5b20}
+  .choice:active{transform:translateY(5px);filter:brightness(.96);box-shadow:0 5px 0 #315fc4}
+  .choice.correct{background:#18b978!important;color:#fff!important;box-shadow:0 8px 0 #0c8554!important}
+  .choice.wrong{background:#f05b61!important;color:#fff!important;box-shadow:0 8px 0 #bd343c!important}
+  @media(max-width:600px){
+    .choices{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+      max-width:520px;
+    }
+    .choice{
+      font-size:clamp(66px,17vw,100px);
+      border-width:4px;
+      border-radius:20px;
+      box-shadow:0 8px 0 #d94755,0 10px 18px #263b5b20;
+    }
+    .choice:nth-child(5n+2){box-shadow:0 8px 0 #2164c4,0 10px 18px #263b5b20}
+    .choice:nth-child(5n+3){box-shadow:0 8px 0 #13865f,0 10px 18px #263b5b20}
+    .choice:nth-child(5n+4){box-shadow:0 8px 0 #d77d12,0 10px 18px #263b5b20}
+    .choice:nth-child(5n+5){box-shadow:0 8px 0 #7044b5,0 10px 18px #263b5b20}
+    .choice:active{transform:translateY(4px)}
+  }
+
+</style>
+</head>
+<body>
+<main class="game">
+  <div class="top">
+    <div class="brand">🌈 Petualangan Huruf</div>
+    <div style="display:flex;gap:7px;align-items:center">
+      <div class="level-pill" id="levelText">Level 1 / 5</div>
+      <div class="score-pill">⭐ <span id="score">0</span></div>
+    </div>
+  </div>
+  <div class="progress"><div class="progress-in" id="progress"></div></div>
+  <div id="questionCount" style="font-weight:800;color:#71809a;margin:-12px 0 18px">Soal 1 / 5</div>
+
+  <section id="playScreen">
+    <!-- Huruf target hanya disebutkan melalui suara, tidak ditampilkan di layar. -->
+    <div style="height:clamp(18px,5vh,48px)"></div>
+    <div class="choices" id="choices" aria-label="Pilihan huruf">
+      <button class="choice">A</button><button class="choice">I</button><button class="choice">U</button><button class="choice">E</button><button class="choice">O</button>
+    </div>
+    <div class="feedback" id="feedback" aria-live="polite">Ayo, pilih huruf yang benar!</div>
+    <div class="bottom">
+      <button class="action primary" id="repeatBtn" type="button">🔊 Dengarkan instruksi</button>
+    </div>
+  </section>
+
+  <section class="finish hidden" id="finishScreen">
+    <div class="finish-icon">🏆</div>
+    <h2>Hebat sekali!</h2>
+    <p>Kamu sudah menyelesaikan semua level huruf konsonan.</p>
+    <div class="stars">⭐ ⭐ ⭐</div>
+    <p>Semua level berhasil diselesaikan dengan nilai 100!</p>
+    <button class="action primary" id="restartBtn" type="button">🔄 Main lagi</button>
+  </section>
+  <div class="hint">Belajar sambil bermain • B – C – D – F – G</div>
+</main>
+<script>
+(() => {
+  const letters = ['B','C','D','F','G'];
+  const QUESTIONS_PER_LEVEL = 5;
+  let level = 0;
+  let question = 0;
+  let score = 0;
+  let answered = false;
+  let advanceTimer = null;
+  const $ = id => document.getElementById(id);
+  const choiceBox = $('choices');
+
+  function shuffle(items){
+    const arr = [...items];
+    for(let i=arr.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  function speak(text){
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = 'id-ID';
+    msg.rate = 0.85;
+    window.speechSynthesis.speak(msg);
+  }
+
+  function sayQuestion(){
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+
+    // Khusus huruf E, gunakan pengaturan suara dari contoh pengguna:
+    // teks E, bahasa Indonesia, rate 0.75, pitch 1.
+    // Tetap satu utterance agar suara huruf target tidak terputus/hilang.
+    const isLetterE = letters[level] === 'E';
+    const msg = new SpeechSynthesisUtterance(
+      isLetterE ? 'Carilah huruf. E' : `Carilah huruf. ${letters[level]}`
+    );
+    msg.lang = 'id-ID';
+    msg.rate = isLetterE ? 0.75 : 0.85;
+    msg.pitch = 1;
+    window.speechSynthesis.speak(msg);
+  }
+
+  function renderQuestion(){
+    answered = false;
+    $('levelText').textContent = `Level ${level+1} / 5`;
+    $('score').textContent = score;
+    $('questionCount').textContent = `Soal ${question+1} / ${QUESTIONS_PER_LEVEL}`;
+    $('progress').style.width = `${(question+1)*20}%`;
+    $('feedback').textContent = '';
+    $('feedback').className = 'feedback';
+    choiceBox.innerHTML = '';
+
+    const mixedChoices = shuffle(letters).map(letter => ({
+      letter,
+      display: Math.random() < 0.5 ? letter : letter.toLowerCase()
+    }));
+
+    mixedChoices.forEach(({letter, display}) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'choice';
+      button.textContent = display;
+      button.setAttribute('aria-label', `Huruf ${display}`);
+      button.addEventListener('click', () => choose(button, letter));
+      choiceBox.appendChild(button);
+    });
+  }
+
+  function nextQuestion(){
+    question++;
+    if(question < QUESTIONS_PER_LEVEL){
+      renderQuestion();
+      sayQuestion();
+      return;
+    }
+
+    // Nilai sempurna diperlukan untuk membuka level berikutnya.
+    if(score === 100){
+      if(level < letters.length - 1){
+        level++;
+        question = 0;
+        score = 0;
+        renderQuestion();
+        sayQuestion();
+      }else{
+        $('playScreen').classList.add('hidden');
+        $('finishScreen').classList.remove('hidden');
+        $('progress').style.width = '100%';
+        $('questionCount').textContent = '';
+        speak('Selamat! Semua level berhasil diselesaikan dengan nilai sempurna.');
+      }
+    }else{
+      $('feedback').textContent = `Nilai ${score}. Belum 100. Ulangi level ini, ya!`;
+      $('feedback').className = 'feedback bad';
+      speak(`Nilai kamu ${score}. Belum seratus. Kita ulangi level ${level+1}.`);
+      advanceTimer = setTimeout(() => {
+        question = 0;
+        score = 0;
+        renderQuestion();
+        sayQuestion();
+      }, 2600);
+    }
+  }
+
+  function choose(button, letter){
+    if(answered) return;
+    answered = true;
+
+    if(letter === letters[level]){
+      score += 20;
+      button.classList.add('correct');
+      $('feedback').textContent = 'Benar! Hebat! 🎉';
+      $('feedback').className = 'feedback good';
+      speak('Benar! Hebat!');
+    }else{
+      button.classList.add('wrong');
+      $('feedback').textContent = 'Belum tepat. Lanjut soal berikutnya.';
+      $('feedback').className = 'feedback bad';
+      speak('Belum tepat. Kita lanjut soal berikutnya.');
+    }
+
+    $('score').textContent = score;
+    [...choiceBox.children].forEach(b => b.disabled = true);
+    advanceTimer = setTimeout(nextQuestion, 1200);
+  }
+
+  $('repeatBtn').addEventListener('click', sayQuestion);
+
+  $('restartBtn').addEventListener('click', () => {
+    if(advanceTimer) clearTimeout(advanceTimer);
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    level = 0;
+    question = 0;
+    score = 0;
+    $('finishScreen').classList.add('hidden');
+    $('playScreen').classList.remove('hidden');
+    renderQuestion();
+    sayQuestion();
+  });
+
+  renderQuestion();
+  // Instruksi pertama dibacakan otomatis ketika permainan dibuka.
+  setTimeout(sayQuestion, 450);
+})();
+</script>
+</body>
+</html>
