@@ -108,6 +108,8 @@ function renderProductGroups(){
   const panel=document.createElement("div");panel.className="order-panel";panel.dataset.orderId=order.id;
   const heading=document.createElement("div");heading.className="order-heading";heading.textContent=order.nama;panel.append(heading);
   const cats=order.kategori||{};
+  // Khusus order Mondelez: semua produk aktif otomatis tercentang saat pertama dibuka.
+  const autoSelectAll=String(order.nama||"").toLocaleLowerCase("id").includes("mondelez");
   const enabled=Object.entries(cats).filter(([id,c])=>c&&c.aktif!==false).sort((a,b)=>(a[1].urutan||0)-(b[1].urutan||0)||a[1].nama.localeCompare(b[1].nama,"id"));
   let hasItems=false;
   enabled.forEach(([catId,cat])=>{
@@ -123,7 +125,9 @@ function renderProductGroups(){
    const body=document.createElement("div");body.className="cat-items";
    items.forEach(p=>{
     const row=document.createElement("div");row.className="product";row.dataset.id=p.id;
-    const state=selectedProductState[p.id]||{checked:false,qty:defaultQty(p)};
+    const state=selectedProductState[p.id]||{checked:autoSelectAll,qty:defaultQty(p)};
+    // Simpan status awal agar centang manual pengguna tetap dihormati saat tampilan dirender ulang.
+    if(!selectedProductState[p.id])selectedProductState[p.id]={checked:state.checked,qty:state.qty};
     row.innerHTML=`<input type="checkbox" class="pick" ${state.checked?"checked":""}><div><div class="pname">${esc(p.nama)}</div><div class="unit">Satuan: ${esc(p.satuan||"pcs")}</div></div><input class="qty" type="number" min="1" step="1" value="${state.qty||defaultQty(p)}" ${state.checked?"":"disabled"}>`;
     const check=row.querySelector(".pick"),qty=row.querySelector(".qty");row.classList.toggle("unchecked",!check.checked);
     check.addEventListener("change",()=>{qty.disabled=!check.checked;row.classList.toggle("unchecked",!check.checked);selectedProductState[p.id]={checked:check.checked,qty:Number(qty.value)||defaultQty(p)};syncCategoryButton();});
