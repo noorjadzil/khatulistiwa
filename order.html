@@ -59,6 +59,17 @@ body{padding-bottom:100px}
 <section class="card"><h2>Riwayat Order</h2><div class="muted">Riwayat pesanan tersimpan di Firebase.</div><div id="history"><div class="empty">Memuat riwayat…</div></div></section>
 </main>
 <div class="sticky-actions"><button class="green full" id="saveSend" type="button">Simpan Order & Kirim WhatsApp</button><div id="status" class="status">Menghubungkan ke Firebase…</div></div>
+
+<div id="waChoice" hidden style="position:fixed;inset:0;z-index:3000;background:rgba(15,23,42,.58);padding:20px;align-items:center;justify-content:center">
+ <div style="background:#fff;width:100%;max-width:360px;border-radius:16px;padding:20px;box-shadow:0 18px 50px #0003">
+  <h2 style="margin:0 0 7px;color:#172033">Kirim dengan WhatsApp</h2>
+  <p style="margin:0 0 16px;color:#64748b;font-size:13px">Pilih aplikasi yang ingin digunakan untuk mengirim order.</p>
+  <button type="button" id="sendWARegular" class="green full" style="margin:0 0 9px">WhatsApp</button>
+  <button type="button" id="sendWABusiness" class="primary full" style="margin:0">WhatsApp Business</button>
+  <button type="button" id="cancelWA" class="soft full" style="margin-top:9px">Batal</button>
+ </div>
+</div>
+
 <script>
 const DB="https://khatulistiwa-db7cc-default-rtdb.asia-southeast1.firebasedatabase.app";
 const ORDER_PATH="/daftar_order", PRODUCT_PATH="/produk_order", HISTORY_PATH="/wings_orders";
@@ -142,12 +153,57 @@ function collectGroups(){
 }
 function makeMessage(o){
  const lines=[];
- if(Array.isArray(o.orders)&&o.orders.length){o.orders.forEach((order,index)=>{if(index)lines.push("","");lines.push(`*${order.orderName}*`);order.groups.forEach(g=>{lines.push("",g.kategori);g.items.forEach(i=>lines.push(`-${i.nama} ${i.jumlah} ${i.satuan}`));});});}
- else{lines.push(`*${o.judul||"Pesanan"}*`);(o.groups||[]).forEach(g=>{lines.push("",g.kategori);g.items.forEach(i=>lines.push(`-${i.nama} ${i.jumlah} ${i.satuan}`));});}
+ if(Array.isArray(o.orders)&&o.orders.length){
+  o.orders.forEach((order,index)=>{
+   if(index)lines.push("","");
+   lines.push(`*Order ${order.orderName} :*`);
+   order.groups.forEach(g=>{
+    lines.push("",g.kategori);
+    g.items.forEach(i=>lines.push(`- ${i.nama} ${i.jumlah} ${i.satuan}`));
+   });
+  });
+ }else{
+  lines.push(`*Order ${o.judul||"Pesanan"} :*`);
+  (o.groups||[]).forEach(g=>{
+   lines.push("",g.kategori);
+   g.items.forEach(i=>lines.push(`- ${i.nama} ${i.jumlah} ${i.satuan}`));
+  });
+ }
  if(o.catatan)lines.push("","","Catatan: "+o.catatan);
  return lines.join("\n");
 }
-function sendWA(o){const num=String(o.nomorWa||$("waNumber").value||"").replace(/\D/g,"");if(!num){alert("Nomor WhatsApp belum diisi.");return;}window.open("https://wa.me/"+num+"?text="+encodeURIComponent(makeMessage(o)),"_blank");}
+let pendingWALink="";
+function sendWA(o){
+ const num=String(o.nomorWa||$("waNumber").value||"").replace(/\D/g,"");
+ if(!num){alert("Nomor WhatsApp belum diisi.");return;}
+ pendingWALink="https://wa.me/"+num+"?text="+encodeURIComponent(makeMessage(o));
+ $("waChoice").hidden=false;
+ $("waChoice").style.display="flex";
+}
+function closeWAChoice(){
+ $("waChoice").hidden=true;
+ $("waChoice").style.display="none";
+}
+function openWhatsApp(type){
+ if(!pendingWALink)return;
+ const isAndroid=/Android/i.test(navigator.userAgent);
+ if(isAndroid){
+  const url=new URL(pendingWALink);
+  const phone=url.searchParams.get("phone");
+  const message=url.searchParams.get("text");
+  const pkg=type==="business"?"com.whatsapp.w4b":"com.whatsapp";
+  const intent="intent://send?phone="+encodeURIComponent(phone)+"&text="+encodeURIComponent(message)+"#Intent;scheme=whatsapp;package="+pkg+";end";
+  window.location.href=intent;
+ }else{
+  // Pada iPhone/desktop, sistem operasi atau browser menentukan aplikasi WhatsApp yang tersedia/default.
+  window.open(pendingWALink,"_blank");
+ }
+ closeWAChoice();
+}
+$("sendWARegular").addEventListener("click",()=>openWhatsApp("regular"));
+$("sendWABusiness").addEventListener("click",()=>openWhatsApp("business"));
+$("cancelWA").addEventListener("click",closeWAChoice);
+$("waChoice").addEventListener("click",event=>{if(event.target===$("waChoice"))closeWAChoice();});
 function date(ts){return new Date(ts||Date.now()).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});}
 function renderHistory(){
  const host=$("history");host.innerHTML="";if(!orders.length){host.innerHTML='<div class="empty">Belum ada riwayat order.</div>';return;}
