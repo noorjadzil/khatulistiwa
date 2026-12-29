@@ -97,6 +97,7 @@ function chooseOrder(id){
  // Memilih order baru otomatis menggantikan pilihan sebelumnya.
  // Jika tombol yang sama ditekan lagi, order tersebut tetap terpilih.
  selectedOrders=[found];
+ selectedProductState={};
  $("formCard").hidden=selectedOrders.length===0;
  $("selectedTitle").textContent=selectedOrders.length?"2. Pilih Barang — "+selectedOrders.map(o=>o.nama).join(" + "):"2. Pilih Barang";
  renderOrders();renderProductGroups();
@@ -109,7 +110,7 @@ function renderProductGroups(){
   const heading=document.createElement("div");heading.className="order-heading";heading.textContent=order.nama;panel.append(heading);
   const cats=order.kategori||{};
   // Khusus order Mondelez: semua produk aktif otomatis tercentang saat pertama dibuka.
-  const autoSelectAll=String(order.nama||"").toLocaleLowerCase("id").includes("mondelez");
+  const autoSelectAll=true;
   const enabled=Object.entries(cats).filter(([id,c])=>c&&c.aktif!==false).sort((a,b)=>(a[1].urutan||0)-(b[1].urutan||0)||a[1].nama.localeCompare(b[1].nama,"id"));
   let hasItems=false;
   enabled.forEach(([catId,cat])=>{
