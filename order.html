@@ -190,17 +190,22 @@ function closeWAChoice(){
 }
 function openWhatsApp(type){
  if(!pendingWALink)return;
- const isAndroid=/Android/i.test(navigator.userAgent);
- if(isAndroid){
-  const url=new URL(pendingWALink);
-  const phone=url.searchParams.get("phone");
-  const message=url.searchParams.get("text");
+ const url=new URL(pendingWALink);
+ const phone=(url.pathname.split("/").filter(Boolean)[0]||"").replace(/\D/g,"");
+ const message=url.searchParams.get("text")||"";
+ if(!phone){alert("Nomor WhatsApp tujuan tidak valid.");return;}
+
+ if(/Android/i.test(navigator.userAgent)){
+  // Arahkan HTTPS wa.me ke aplikasi yang dipilih, bukan whatsapp://send
+  // yang pada beberapa perangkat hanya membuka pemilih kontak.
   const pkg=type==="business"?"com.whatsapp.w4b":"com.whatsapp";
-  const intent="intent://send?phone="+encodeURIComponent(phone)+"&text="+encodeURIComponent(message)+"#Intent;scheme=whatsapp;package="+pkg+";end";
+  const fallback=encodeURIComponent(pendingWALink);
+  const intent="intent://wa.me/"+phone+"?text="+encodeURIComponent(message)+
+   "#Intent;scheme=https;package="+pkg+
+   ";S.browser_fallback_url="+fallback+";end";
   window.location.href=intent;
  }else{
-  // Pada iPhone/desktop, sistem operasi atau browser menentukan aplikasi WhatsApp yang tersedia/default.
-  window.open(pendingWALink,"_blank");
+  window.location.href=pendingWALink;
  }
  closeWAChoice();
 }
