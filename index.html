@@ -20,7 +20,7 @@
     .all-jajan-head{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:10px}
     .all-jajan-tab{display:inline-flex;align-items:center;gap:8px;background:#eef5ff;color:#1769e0;border:1px solid #d8e6fb;border-bottom:2px solid #1769e0;border-radius:9px 9px 0 0;padding:9px 13px;font-size:13px;font-weight:800}
     .all-jajan-count{margin-left:auto;font-size:11px;color:var(--muted)}
-    .all-jajan-check-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#1769e0;cursor:pointer;font-size:17px;display:grid;place-items:center;flex:none}
+    .all-jajan-edit-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-size:15px;display:grid;place-items:center;flex:none}.all-jajan-edit-btn.active{background:#fff1f1;border-color:#e9aeb3}.all-jajan-remove-btn{border:1px solid #f0b8bd;background:#fff1f2;color:#b4232d;border-radius:7px;padding:5px 7px;font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap}.all-jajan-check-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#1769e0;cursor:pointer;font-size:17px;display:grid;place-items:center;flex:none}
     .all-jajan-check-btn.active{background:#e8f1ff;border-color:#1769e0;color:#1055bd}
     .all-jajan-item.checked{background:#e8f1ff;border-color:#9fc4f5}
     .all-jajan-list.check-mode .all-jajan-item{cursor:pointer;user-select:none}
@@ -128,7 +128,7 @@
       <div class="all-jajan-head">
         <div class="all-jajan-tab" id="allJajanTitle">☷ Total Jajan · Hari Ini</div>
         <span class="all-jajan-count" id="allJajanCount">0 jenis jajan</span>
-        <button type="button" class="all-jajan-check-btn" id="allJajanCheckBtn" title="Aktifkan ceklist Total Jajan" aria-label="Aktifkan ceklist Total Jajan">☑</button>
+        <button type="button" class="all-jajan-edit-btn" id="allJajanEditBtn" title="Aktifkan hapus jajan dari transaksi" aria-label="Aktifkan hapus jajan dari transaksi">✏️</button><button type="button" class="all-jajan-check-btn" id="allJajanCheckBtn" title="Aktifkan ceklist Total Jajan" aria-label="Aktifkan ceklist Total Jajan">☑</button>
       </div>
       <div class="all-jajan-list" id="allJajanList">
         <div class="all-jajan-empty">Belum ada jajan pada rentang tanggal yang dipilih.</div>
@@ -188,6 +188,7 @@
   let historyCheckMode = false;
   const historySelectedIds = new Set();
   let totalJajanCheckMode = false;
+  let totalJajanEditMode = false;
   let currentQty = 1;
 
   try {
@@ -529,6 +530,8 @@
     $("allJajanTitle").textContent = "☷ Total Jajan · " + historyRangeLabel();
     list.innerHTML = "";
     list.classList.toggle("check-mode", totalJajanCheckMode);
+    $("allJajanEditBtn").classList.toggle("active", totalJajanEditMode);
+    $("allJajanEditBtn").title = totalJajanEditMode ? "Tutup mode hapus jajan" : "Aktifkan hapus jajan dari transaksi";
     const rows = [...totals.values()].map(item => ({
       ...item,
       checked: item.transactions.length > 0 && item.transactions.every(t => t.checked)
@@ -571,8 +574,76 @@
       qty.className = "all-jajan-qty";
       qty.textContent = item.jumlah + " pcs";
       row.append(name, qty);
+      if (totalJajanEditMode) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "all-jajan-remove-btn";
+        remove.textContent = "Hapus";
+        remove.title = "Hapus jajan ini dari seluruh transaksi pada rentang yang dipilih";
+        remove.addEventListener("click", e => { e.stopPropagation(); removeJajanFromSelectedTransactions(item.nama); });
+        row.appendChild(remove);
+      }
       list.appendChild(row);
     });
+  }
+
+  async function removeJajanFromSelectedTransactions(productName) {
+    const scope = selectedTransactions();
+    const scopeLabel = historyRangeLabel();
+    if (!scope.length) { showToast("Tidak ada transaksi pada pilihan ini."); return; }
+    if (!confirm(`Hapus jajan "${productName}" dari SEMUA transaksi pada ${scopeLabel}? Riwayat transaksi terkait akan diperbarui. Jika transaksi tidak memiliki jajan lain, transaksi tersebut ikut dihapus.`)) return;
+    const updates = {};
+    const removals = [];
+    let affected = 0;
+    const target = norm(productName);
+    scope.forEach(t => {
+      const original = transactionItems(t);
+      const nextItems = [];
+      let changed = false;
+      original.forEach(raw => {
+        const item = {...raw};
+        if (Array.isArray(item.pilihan) && item.pilihan.length) {
+          const kept = item.pilihan.filter(choice => norm(choice.nama) !== target);
+          if (kept.length !== item.pilihan.length) {
+            changed = true;
+            if (!kept.length) return;
+            if (kept.length === 1) {
+              const only = kept[0];
+              item.id = only.id; item.nama = only.nama;
+              item.hargaSatuan = Number(only.hargaSatuan) || 0;
+              item.total = item.hargaSatuan * (Number(item.jumlah) || 1);
+              delete item.pilihan;
+            } else {
+              item.pilihan = kept;
+              item.nama = kept.map(x => x.nama).join(", ");
+              item.id = kept[0].id;
+              item.hargaSatuan = Math.max(...kept.map(x => Number(x.hargaSatuan) || 0));
+              item.total = item.hargaSatuan * (Number(item.jumlah) || 1);
+            }
+          }
+          nextItems.push(item);
+        } else if (norm(item.nama) === target) {
+          changed = true;
+        } else nextItems.push(item);
+      });
+      if (!changed) return;
+      affected++;
+      if (!nextItems.length) removals.push(`${PATH.transaksi}/${t.id}`);
+      else {
+        const total = nextItems.reduce((sum, x) => sum + (Number(x.total) || 0), 0);
+        updates[`${PATH.transaksi}/${t.id}/items`] = nextItems;
+        updates[`${PATH.transaksi}/${t.id}/total`] = total;
+        updates[`${PATH.transaksi}/${t.id}/produkNama`] = nextItems.map(x => x.nama).join(", ");
+        updates[`${PATH.transaksi}/${t.id}/jumlah`] = nextItems.reduce((sum, x) => sum + (Number(x.jumlah) || 1), 0);
+        updates[`${PATH.transaksi}/${t.id}/cekTotalJajan/${totalJajanKey(productName)}`] = null;
+      }
+    });
+    if (!affected) { showToast(`Jajan "${productName}" tidak ditemukan pada ${scopeLabel}.`); return; }
+    try {
+      if (Object.keys(updates).length) await db.ref().update(updates);
+      for (const path of removals) await db.ref(path).remove();
+      showToast(`${productName} dihapus dari ${affected} transaksi pada ${scopeLabel}.`);
+    } catch (err) { console.error(err); showToast("Gagal menghapus jajan dari transaksi."); }
   }
 
   async function updateTransactionItems(transaction, items) {
@@ -747,6 +818,7 @@
     historySelectedIds.clear();
     historyCheckMode=false;
     totalJajanCheckMode=false;
+    totalJajanEditMode=false;
     renderSummary();
   }
   $("todayHistoryTab").addEventListener("click",()=>chooseHistoryRange("today"));
@@ -754,10 +826,11 @@
   $("last3DaysHistoryTab").addEventListener("click",()=>chooseHistoryRange("last3days"));
   $("allHistoryTab").addEventListener("click",()=>chooseHistoryRange("all"));
   $("historyDatePicker").value=todayKey();
-  $("historyDatePicker").addEventListener("change",e=>{if(!e.target.value)return;selectedHistoryDate=e.target.value;activeHistoryTab="custom";historyEditMode=false;historySelectedIds.clear();historyCheckMode=false;totalJajanCheckMode=false;renderSummary();});
+  $("historyDatePicker").addEventListener("change",e=>{if(!e.target.value)return;selectedHistoryDate=e.target.value;activeHistoryTab="custom";historyEditMode=false;historySelectedIds.clear();historyCheckMode=false;totalJajanCheckMode=false;totalJajanEditMode=false;renderSummary();});
   $("historyEditBtn").addEventListener("click",()=>{ historyEditMode=!historyEditMode; if(!historyEditMode)historySelectedIds.clear(); renderSummary(); });
   $("historyCheckBtn").addEventListener("click",()=>{ historyCheckMode=!historyCheckMode; renderSummary(); showToast(historyCheckMode?"Mode ceklist aktif. Tekan transaksi yang sudah selesai diperiksa.":"Mode ceklist ditutup."); });
-  $("allJajanCheckBtn").addEventListener("click",()=>{ totalJajanCheckMode=!totalJajanCheckMode; renderAllJajan(); showToast(totalJajanCheckMode?"Mode ceklist Total Jajan aktif. Tekan jajan yang sudah selesai diperiksa.":"Mode ceklist Total Jajan ditutup."); });
+  $("allJajanEditBtn").addEventListener("click",()=>{ totalJajanEditMode=!totalJajanEditMode; if(totalJajanEditMode)totalJajanCheckMode=false; renderAllJajan(); showToast(totalJajanEditMode?"Mode hapus Total Jajan aktif.":"Mode hapus Total Jajan ditutup."); });
+  $("allJajanCheckBtn").addEventListener("click",()=>{ totalJajanCheckMode=!totalJajanCheckMode; if(totalJajanCheckMode)totalJajanEditMode=false; renderAllJajan(); showToast(totalJajanCheckMode?"Mode ceklist Total Jajan aktif. Tekan jajan yang sudah selesai diperiksa.":"Mode ceklist Total Jajan ditutup."); });
 
   $("studentInput").addEventListener("input",()=>{
     selectedStudent=null; selectedProduct=null; $("productWrap").style.display="none"; $("studentSelected").classList.remove("show"); updateTotal();
