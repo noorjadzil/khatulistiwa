@@ -634,9 +634,12 @@
     const message = lines.join("\n");
     const encoded = encodeURIComponent(message);
     if (app === "business") {
-      // Android intent targets the WhatsApp Business package specifically.
-      // On devices without the app/package, the browser can report that it cannot open the link.
-      const businessIntent = "intent://send?text=" + encoded + "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;action=android.intent.action.SEND;type=text/plain;end";
+      // Chrome Android: force ACTION_VIEW for whatsapp://send and target
+      // the WhatsApp Business package. ACTION_SEND + text/plain can fail because
+      // WhatsApp Business handles the whatsapp://send deep link as an activity view.
+      const fallback = encodeURIComponent("https://play.google.com/store/apps/details?id=com.whatsapp.w4b");
+      const businessIntent = "intent://send?text=" + encoded +
+        "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;action=android.intent.action.VIEW;S.browser_fallback_url=" + fallback + ";end";
       window.location.href = businessIntent;
     } else {
       window.open("https://wa.me/?text=" + encoded, "_blank", "noopener,noreferrer");
