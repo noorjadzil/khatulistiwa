@@ -633,16 +633,19 @@
     }
     const message = lines.join("\n");
     const encoded = encodeURIComponent(message);
-    if (app === "business") {
-      // Chrome Android: force ACTION_VIEW for whatsapp://send and target
-      // the WhatsApp Business package. ACTION_SEND + text/plain can fail because
-      // WhatsApp Business handles the whatsapp://send deep link as an activity view.
-      const fallback = encodeURIComponent("https://play.google.com/store/apps/details?id=com.whatsapp.w4b");
-      const businessIntent = "intent://send?text=" + encoded +
-        "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;action=android.intent.action.VIEW;S.browser_fallback_url=" + fallback + ";end";
-      window.location.href = businessIntent;
+    // Tanpa nomor tujuan: WhatsApp akan dibuka dengan teks siap kirim,
+    // lalu Admin memilih kontak sendiri di dalam aplikasi.
+    const chooserUrl = "https://wa.me/?text=" + encoded;
+    if (/Android/i.test(navigator.userAgent)) {
+      const pkg = app === "business" ? "com.whatsapp.w4b" : "com.whatsapp";
+      const fallback = encodeURIComponent(chooserUrl);
+      const intent = "intent://send?text=" + encoded +
+        "#Intent;scheme=whatsapp;package=" + pkg +
+        ";action=android.intent.action.VIEW;S.browser_fallback_url=" + fallback + ";end";
+      window.location.href = intent;
     } else {
-      window.open("https://wa.me/?text=" + encoded, "_blank", "noopener,noreferrer");
+      // Pada desktop, gunakan halaman WhatsApp yang menyediakan pemilihan chat.
+      window.open(chooserUrl, "_blank", "noopener,noreferrer");
     }
   }
 
