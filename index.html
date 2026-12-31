@@ -20,7 +20,7 @@
     .all-jajan-head{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:10px}
     .all-jajan-tab{display:inline-flex;align-items:center;gap:8px;background:#eef5ff;color:#1769e0;border:1px solid #d8e6fb;border-bottom:2px solid #1769e0;border-radius:9px 9px 0 0;padding:9px 13px;font-size:13px;font-weight:800}
     .all-jajan-count{margin-left:auto;font-size:11px;color:var(--muted)}
-    .all-jajan-edit-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-size:15px;display:grid;place-items:center;flex:none}.all-jajan-edit-btn.active{background:#fff1f1;border-color:#e9aeb3}.all-jajan-remove-btn{border:1px solid #f0b8bd;background:#fff1f2;color:#b4232d;border-radius:7px;padding:5px 7px;font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap}.all-jajan-check-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#1769e0;cursor:pointer;font-size:17px;display:grid;place-items:center;flex:none}
+    .all-jajan-edit-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-size:15px;display:grid;place-items:center;flex:none}.all-jajan-edit-btn.active{background:#fff1f1;border-color:#e9aeb3}.all-jajan-remove-btn{border:1px solid #f0b8bd;background:#fff1f2;color:#b4232d;border-radius:7px;padding:5px 7px;font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap}.all-jajan-wa-btn{border:1px solid #9bd8b3;background:#effbf3;color:#087443;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}.all-jajan-check-btn{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#1769e0;cursor:pointer;font-size:17px;display:grid;place-items:center;flex:none}
     .all-jajan-check-btn.active{background:#e8f1ff;border-color:#1769e0;color:#1055bd}
     .all-jajan-item.checked{background:#e8f1ff;border-color:#9fc4f5}
     .all-jajan-list.check-mode .all-jajan-item{cursor:pointer;user-select:none}
@@ -574,6 +574,18 @@
       qty.className = "all-jajan-qty";
       qty.textContent = item.jumlah + " pcs";
       row.append(name, qty);
+      if (adminUnlocked) {
+        const wa = document.createElement("button");
+        wa.type = "button";
+        wa.className = "all-jajan-wa-btn";
+        wa.textContent = "Kirim WA";
+        wa.title = "Kirim daftar santri yang memesan " + item.nama + " melalui WhatsApp";
+        wa.addEventListener("click", e => {
+          e.stopPropagation();
+          sendJajanOrderWhatsApp(item.nama, chosenTransactions);
+        });
+        row.appendChild(wa);
+      }
       if (totalJajanEditMode) {
         const remove = document.createElement("button");
         remove.type = "button";
@@ -585,6 +597,33 @@
       }
       list.appendChild(row);
     });
+  }
+
+  function sendJajanOrderWhatsApp(productName, transactions) {
+    if (!adminUnlocked) return;
+    const target = norm(productName);
+    const lines = [];
+    transactions.forEach(t => {
+      let quantity = 0;
+      transactionItems(t).forEach(item => {
+        const itemQty = Number(item.jumlah) || 1;
+        if (Array.isArray(item.pilihan) && item.pilihan.length) {
+          item.pilihan.forEach(choice => {
+            if (norm(choice.nama) === target) quantity += itemQty;
+          });
+        } else if (norm(item.nama) === target) {
+          quantity += itemQty;
+        }
+      });
+      if (quantity > 0) lines.push(`${clean(t.santriNama || "Santri")} ${productName} ${quantity}`);
+    });
+    if (!lines.length) {
+      showToast(`Tidak ditemukan pemesan ${productName} pada rentang ini.`);
+      return;
+    }
+    const message = lines.join("\n");
+    const url = "https://wa.me/?text=" + encodeURIComponent(message);
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   async function removeJajanFromSelectedTransactions(productName) {
@@ -951,10 +990,10 @@
   adminOverlay.addEventListener("click",e=>{ if(e.target===adminOverlay) closeAdminLogin(); });
   adminForm.addEventListener("submit",e=>{
     e.preventDefault();
-    if(adminPassword.value==="noor"){ adminUnlocked=true; closeAdminLogin(); adminPanel.classList.add("open"); renderAdminHistory(); adminPanel.scrollIntoView({behavior:"smooth",block:"start"}); }
+    if(adminPassword.value==="noor"){ adminUnlocked=true; closeAdminLogin(); renderAllJajan(); adminPanel.classList.add("open"); renderAdminHistory(); adminPanel.scrollIntoView({behavior:"smooth",block:"start"}); }
     else { $("adminLoginError").classList.add("show"); adminPassword.select(); }
   });
-  $("adminCloseBtn").addEventListener("click",()=>{ adminUnlocked=false; adminPanel.classList.remove("open"); });
+  $("adminCloseBtn").addEventListener("click",()=>{ adminUnlocked=false; adminPanel.classList.remove("open"); renderAllJajan(); });
   $("adminDeleteAllBtn").addEventListener("click",async()=>{
     if(!adminUnlocked) return;
     if(!allTransactions.length){ showToast("Tidak ada data jajan untuk dihapus."); return; }
