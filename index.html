@@ -578,13 +578,23 @@
         const wa = document.createElement("button");
         wa.type = "button";
         wa.className = "all-jajan-wa-btn";
-        wa.textContent = "Kirim WA";
-        wa.title = "Kirim daftar pemesan " + item.nama + " melalui WhatsApp atau WhatsApp Business";
+        wa.textContent = "WhatsApp";
+        wa.title = "Kirim daftar pemesan " + item.nama + " melalui WhatsApp";
         wa.addEventListener("click", e => {
           e.stopPropagation();
-          sendJajanOrderWhatsApp(item.nama, chosenTransactions);
+          sendJajanOrderWhatsApp(item.nama, chosenTransactions, "whatsapp");
         });
         row.appendChild(wa);
+        const wab = document.createElement("button");
+        wab.type = "button";
+        wab.className = "all-jajan-wa-btn";
+        wab.textContent = "WA Bisnis";
+        wab.title = "Buka WhatsApp Business untuk mengirim daftar pemesan " + item.nama;
+        wab.addEventListener("click", e => {
+          e.stopPropagation();
+          sendJajanOrderWhatsApp(item.nama, chosenTransactions, "business");
+        });
+        row.appendChild(wab);
       }
       if (totalJajanEditMode) {
         const remove = document.createElement("button");
@@ -599,7 +609,7 @@
     });
   }
 
-  function sendJajanOrderWhatsApp(productName, transactions) {
+  function sendJajanOrderWhatsApp(productName, transactions, app = "whatsapp") {
     if (!adminUnlocked) return;
     const target = norm(productName);
     const lines = [];
@@ -622,8 +632,15 @@
       return;
     }
     const message = lines.join("\n");
-    const url = "https://wa.me/?text=" + encodeURIComponent(message);
-    window.open(url, "_blank", "noopener,noreferrer");
+    const encoded = encodeURIComponent(message);
+    if (app === "business") {
+      // Android intent targets the WhatsApp Business package specifically.
+      // On devices without the app/package, the browser can report that it cannot open the link.
+      const businessIntent = "intent://send?text=" + encoded + "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;action=android.intent.action.SEND;type=text/plain;end";
+      window.location.href = businessIntent;
+    } else {
+      window.open("https://wa.me/?text=" + encoded, "_blank", "noopener,noreferrer");
+    }
   }
 
   async function removeJajanFromSelectedTransactions(productName) {
