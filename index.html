@@ -579,7 +579,7 @@
         wa.type = "button";
         wa.className = "all-jajan-wa-btn";
         wa.textContent = "Kirim WA";
-        wa.title = "Kirim daftar santri yang memesan " + item.nama + " melalui WhatsApp";
+        wa.title = "Kirim daftar pemesan " + item.nama + " melalui WhatsApp atau WhatsApp Business";
         wa.addEventListener("click", e => {
           e.stopPropagation();
           sendJajanOrderWhatsApp(item.nama, chosenTransactions);
@@ -615,7 +615,7 @@
           quantity += itemQty;
         }
       });
-      if (quantity > 0) lines.push(`${clean(t.santriNama || "Santri")} ${productName} ${quantity}`);
+      if (quantity > 0) lines.push(`*${clean(t.santriNama || "Santri")}* ${productName} ( ${quantity} )`);
     });
     if (!lines.length) {
       showToast(`Tidak ditemukan pemesan ${productName} pada rentang ini.`);
