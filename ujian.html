@@ -4,21 +4,34 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ujian Bahasa Arab 1 ب — 30 Soal</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182235;font:16px/1.55 system-ui,Arial,sans-serif}header{background:#172746;color:#fff;padding:20px}header>div,main{max-width:960px;margin:auto}h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:#d8e0ef;font-size:14px}main{padding:16px 12px 40px}.top,.qhead,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.muted,.small{color:#687386;font-size:13px}.pill{border:1px solid #e0e5ed;background:#fff;border-radius:30px;padding:6px 12px;font-size:13px}.progress{height:7px;background:#e2e7ef;border-radius:8px;margin:12px 0 16px;overflow:hidden}.bar{height:100%;background:#315fc4;width:0}.card,.passage,.result{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:17px;margin:0 0 14px}.arabic{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;direction:rtl;text-align:right;font-size:25px;line-height:1.9;margin:10px 0}.opt{display:flex;gap:10px;align-items:center;border:1px solid #e3e7ee;border-radius:10px;padding:9px 11px;cursor:pointer;margin:8px 0}.opt:has(input:checked){background:#f0f4ff;border-color:#8aa6e7}.opt input{accent-color:#315fc4}.opt span{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;direction:rtl;text-align:right;font-size:21px;flex:1}.translation{display:none;background:#edf2ff;border-left:3px solid #315fc4;padding:11px 13px;border-radius:8px;margin-top:12px}.translation.show{display:block}.translation .pair{display:flex;justify-content:space-between;gap:12px;margin:5px 0}.translation .ar{font-family:serif;direction:rtl}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer}.blue{background:#315fc4;color:white}.light{background:#edf2ff;color:#244b9f}.plain{background:white;border:1px solid #dce2eb;color:#263246}.passage .arabic{font-size:22px}.result{display:none}.result.show{display:block}.score{font-size:30px;font-weight:800;color:#315fc4}.warning{background:#fff8e8;border-left:3px solid #d49a20;padding:10px;border-radius:8px;font-size:13px;margin-top:10px}@media(min-width:720px){.grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px}.side{position:sticky;top:12px;align-self:start}.side .card{font-size:14px}}
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#182235;font:16px/1.55 system-ui,Arial,sans-serif}header{background:#172746;color:#fff;padding:20px}header>div,main{max-width:960px;margin:auto}h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:#d8e0ef;font-size:14px}main{padding:16px 12px 40px}.top,.qhead,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.muted,.small{color:#687386;font-size:13px}.pill{border:1px solid #e0e5ed;background:#fff;border-radius:30px;padding:6px 12px;font-size:13px}.progress{height:7px;background:#e2e7ef;border-radius:8px;margin:12px 0 16px;overflow:hidden}.bar{height:100%;background:#315fc4;width:0}.card,.passage,.result{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:17px;margin:0 0 14px}.arabic{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;direction:rtl;text-align:right;font-size:25px;line-height:1.9;margin:10px 0}.opt{display:flex;gap:10px;align-items:center;border:1px solid #e3e7ee;border-radius:10px;padding:9px 11px;cursor:pointer;margin:8px 0}.opt:has(input:checked){background:#f0f4ff;border-color:#8aa6e7}
+.opt.correct{background:#e8f7ee;border-color:#26965b;color:#145c37}
+.opt.wrong{background:#ffeded;border-color:#d64545;color:#9f1d1d}
+.answer-feedback{margin-top:12px;padding:11px 13px;border-radius:9px;background:#f1f8f3;border-left:3px solid #26965b}
+.answer-feedback .correct-text{color:#176b3e;font-weight:700}
+.answer-feedback .wrong-text{color:#b42318;font-weight:700}
+.question-nav{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:12px 0 16px}
+.qnum{min-width:0;padding:9px 2px;border:1px solid #d9e0ea;border-radius:8px;background:#fff;color:#263246;font-weight:700;cursor:pointer}
+.qnum.current{outline:2px solid #315fc4;outline-offset:1px;border-color:#315fc4}
+.qnum.answered{background:#eaf0ff;border-color:#9bb2eb;color:#244b9f}
+.qnum.correct{background:#e8f7ee;border-color:#26965b;color:#145c37}
+.qnum.wrong{background:#ffeded;border-color:#d64545;color:#9f1d1d}
+@media(max-width:420px){.question-nav{grid-template-columns:repeat(6,minmax(0,1fr))}}.opt input{accent-color:#315fc4}.opt span{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;direction:rtl;text-align:right;font-size:21px;flex:1}.translation{display:none;background:#edf2ff;border-left:3px solid #315fc4;padding:11px 13px;border-radius:8px;margin-top:12px}.translation.show{display:block}.translation .pair{display:flex;justify-content:space-between;gap:12px;margin:5px 0}.translation .ar{font-family:serif;direction:rtl}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer}.blue{background:#315fc4;color:white}.light{background:#edf2ff;color:#244b9f}.plain{background:white;border:1px solid #dce2eb;color:#263246}.passage .arabic{font-size:22px}.result{display:none}.result.show{display:block}.score{font-size:30px;font-weight:800;color:#315fc4}.warning{background:#fff8e8;border-left:3px solid #d49a20;padding:10px;border-radius:8px;font-size:13px;margin-top:10px}@media(min-width:720px){.grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px}.side{position:sticky;top:12px;align-self:start}.side .card{font-size:14px}}
 </style></head><body>
 <header><div><h1>Ujian Bahasa Arab</h1><p>العربية بين يديك 1 ب · Angkatan 12 · 30 soal</p></div></header>
 <main>
 <div class="top"><div><b>Ujian pilihan ganda</b><div class="muted">Pilih satu jawaban pada setiap soal.</div></div><div class="pill" id="counter">Soal 1 dari 30</div></div>
 <div class="progress"><div class="bar" id="bar"></div></div>
 <div class="grid"><section>
-<div class="passage"><b>Teks bacaan untuk soal 1–10</b>
+<div class="passage" id="passageBlock"><b>Teks bacaan untuk soal 1–10</b>
 <div class="arabic">تَقْضِي خَدِيجَةُ عُطْلَةَ شَهْرِ رَمَضَانَ فِي مَكَّةَ الْمُكَرَّمَةِ. هِيَ تَذْهَبُ مَعَ أُسْرَتِهَا. خَدِيجَةُ تَعْتَمِرُ وَتَصُومُ وَتُصَلِّي. وَتَقْضِي هِيَ وَالْأُسْرَةُ أَيَّامَ الْعِيدِ فِي مَكَّةَ. فِي مَكَّةَ تَشْعُرُ خَدِيجَةُ وَالْأُسْرَةُ بِالسُّرُورِ. طَافَتْ خَدِيجَةُ سَبْعَةَ أَشْوَاطٍ حَوْلَ الْكَعْبَةِ. ثُمَّ صَلَّتْ رَكْعَتَيْنِ خَلْفَ مَقَامِ إِبْرَاهِيمَ. ثُمَّ قَصَّرَتْ شَعْرَهَا وَذَهَبَتْ بَعْدَ ذَلِكَ إِلَى الْفُنْدُقِ.</div>
 <button class="btn light" onclick="togglePassage()">Terjemahkan teks</button>
 <div class="translation" id="pt">Khadijah menghabiskan liburan bulan Ramadan di Makkah Al-Mukarramah. Dia pergi bersama keluarganya. Khadijah melaksanakan umrah, berpuasa, dan salat. Dia dan keluarganya menghabiskan hari-hari Idulfitri di Makkah. Di Makkah, Khadijah dan keluarganya merasa gembira. Khadijah melakukan tawaf tujuh putaran mengelilingi Ka'bah. Kemudian dia salat dua rakaat di belakang Maqam Ibrahim. Setelah itu, dia memendekkan rambutnya dan pergi ke hotel.</div></div>
 <div id="qa"></div>
 <div class="actions"><button class="btn plain" onclick="move(-1)" id="prev">← Sebelumnya</button><button class="btn blue" onclick="move(1)" id="next">Berikutnya →</button></div>
+<div class="question-nav" id="questionNav" aria-label="Pilih nomor soal"></div>
 <div class="actions"><button class="btn blue" onclick="finish()">Kumpulkan jawaban</button><button class="btn plain" onclick="resetAll()">Ulangi ujian</button></div><div class="result" id="result"></div>
-</section><aside class="side"><div class="card"><b>Petunjuk</b><p class="small">Gunakan tombol Terjemahkan untuk melihat arti soal dan pilihan jawaban. Jawaban dapat diubah sebelum dikumpulkan.</p><div class="pill" id="done">Terjawab: 0/30</div><div class="warning">Gambar pendukung soal 11–15 sudah disertakan. Soal 21–25 masih memerlukan gambar denah. Soal tersebut tetap ditampilkan, tetapi tidak dinilai otomatis.</div></div></aside></div></main>
+</section><aside class="side"><div class="card"><b>Petunjuk</b><p class="small">Gunakan tombol Terjemahkan untuk melihat arti soal dan pilihan jawaban. Jawaban dapat diubah sebelum dikumpulkan.</p><div class="pill" id="done">Terjawab: 0/30</div><div class="warning">Gambar pendukung soal 11–15 dan denah soal 21–29 sudah disertakan.</div></div></aside></div></main>
 <script>
 const Q=[
 ["ما الموضوع المناسب لهذا النص ؟","Apa tema yang sesuai untuk teks ini?",["الحج","قضاء العطلة للحج","قضاء العطلة للعمرة"],["Haji","Menghabiskan liburan untuk haji","Menghabiskan liburan untuk umrah"],2],
@@ -58,6 +71,7 @@ const countryMapImage="data:image/png;base64,UklGRupbAABXRUJQVlA4WAoAAAAgAAAA/wU
 let idx=0,ans=Array(30).fill(null),ended=false;
 function render(){
  let q=Q[idx];
+ document.getElementById('passageBlock').style.display = idx < 10 ? 'block' : 'none';
  let imageHtml=(idx>=10&&idx<=14)
    ? '<img src="'+questionImages[idx-10]+'" alt="Gambar pendukung soal '+(idx+1)+'" style="display:block;max-width:100%;max-height:340px;object-fit:contain;margin:10px auto;border-radius:8px">'
    : '';
@@ -66,8 +80,34 @@ function render(){
    : (idx>=25&&idx<=28)
      ? '<img src="'+countryMapImage+'" alt="Denah arah negara dari Makkah" style="display:block;max-width:100%;max-height:380px;object-fit:contain;margin:10px auto;border-radius:8px">'
      : '';
- document.getElementById('qa').innerHTML=`<div class="card"><div class="qhead"><b style="color:#315fc4">SOAL ${idx+1}</b><button class="btn light" onclick="document.getElementById('tr').classList.toggle('show')">Terjemahkan</button></div><div class="arabic">${q[0]}</div>${imageHtml}${mapImageHtml}<div>${q[2].map((o,j)=>`<label class="opt"><input type="radio" name="ans" ${ans[idx]===j?'checked':''} ${ended?'disabled':''} onchange="pick(${j})"><span>${o}</span></label>`).join('')}</div><div class="translation" id="tr"><b>Terjemahan</b><p>${q[1]}</p>${q[2].map((o,j)=>`<div class="pair"><span>${j+1}. ${q[3][j]}</span><span class="ar">${o}</span></div>`).join('')}</div></div>`;
-document.getElementById('counter').textContent=`Soal ${idx+1} dari 30`;document.getElementById('bar').style.width=((idx+1)/30*100)+'%';document.getElementById('prev').disabled=idx===0;document.getElementById('next').textContent=idx===29?'Kembali ke soal 1 ↻':'Berikutnya →';document.getElementById('done').textContent=`Terjawab: ${ans.filter(x=>x!==null).length}/30`;}
+ let optionsHtml=q[2].map((o,j)=>{
+   let cls='';
+   if(ended && q[4]!==null){
+     if(j===q[4]) cls=' correct';
+     else if(ans[idx]===j) cls=' wrong';
+   }
+   return `<label class="opt${cls}"><input type="radio" name="ans" ${ans[idx]===j?'checked':''} ${ended?'disabled':''} onchange="pick(${j})"><span>${o}</span></label>`;
+ }).join('');
+ let feedbackHtml='';
+ if(ended && q[4]!==null){
+   let isCorrect=ans[idx]===q[4];
+   feedbackHtml=`<div class="answer-feedback"><div class="${isCorrect?'correct-text':'wrong-text'}">${isCorrect?'Jawaban Anda benar.':'Jawaban Anda salah.'}</div><div>Jawaban yang benar: <b dir="rtl" style="font-family:serif;font-size:20px">${q[2][q[4]]}</b></div>${ans[idx]===null?'<div>Anda belum memilih jawaban.</div>':''}</div>`;
+ }
+ document.getElementById('qa').innerHTML=`<div class="card"><div class="qhead"><b style="color:#315fc4">SOAL ${idx+1}</b><button class="btn light" onclick="document.getElementById('tr').classList.toggle('show')">Terjemahkan</button></div><div class="arabic">${q[0]}</div>${imageHtml}${mapImageHtml}<div>${optionsHtml}</div>${feedbackHtml}<div class="translation" id="tr"><b>Terjemahan</b><p>${q[1]}</p>${q[2].map((o,j)=>`<div class="pair"><span>${j+1}. ${q[3][j]}</span><span class="ar">${o}</span></div>`).join('')}</div></div>`;
+ document.getElementById('counter').textContent=`Soal ${idx+1} dari 30`;
+ document.getElementById('bar').style.width=((idx+1)/30*100)+'%';
+ document.getElementById('prev').disabled=idx===0;
+ document.getElementById('next').textContent=idx===29?'Kembali ke soal 1 ↻':'Berikutnya →';
+ document.getElementById('done').textContent=`Terjawab: ${ans.filter(x=>x!==null).length}/30`;
+ document.getElementById('questionNav').innerHTML=Q.map((item,i)=>{
+   let cls='qnum';
+   if(ans[i]!==null) cls+=' answered';
+   if(ended && item[4]!==null) cls+=ans[i]===item[4]?' correct':' wrong';
+   if(i===idx) cls+=' current';
+   return `<button type="button" class="${cls}" onclick="goToQuestion(${i})" aria-label="Buka soal ${i+1}" ${i===idx?'aria-current="step"':''}>${i+1}</button>`;
+ }).join('');
+}
+function goToQuestion(n){if(n<0||n>=Q.length)return;idx=n;render();}
 function pick(n){if(!ended){ans[idx]=n;document.getElementById('done').textContent=`Terjawab: ${ans.filter(x=>x!==null).length}/30`;}}
 function move(d){idx=(idx+d+30)%30;render();window.scrollTo({top:0,behavior:'smooth'});}
 function togglePassage(){document.getElementById('pt').classList.toggle('show')}
